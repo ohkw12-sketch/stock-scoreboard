@@ -11,16 +11,6 @@
   "rows": [],
   "_audit": [
     {
-      "ticker": "000640",
-      "name": "동아제약",
-      "sector": "화장품",
-      "eligible": false,
-      "reasons": [
-        "추세확인 ②확산·③주도 섹터 아님",
-        "5일 상승률·20일선 이격 또는 추세 조건 미충족"
-      ]
-    },
-    {
       "ticker": "000660",
       "name": "SK하이닉스",
       "sector": "반도체",
@@ -34,6 +24,15 @@
       "ticker": "003160",
       "name": "디아이",
       "sector": "반도체",
+      "eligible": false,
+      "reasons": [
+        "추세확인 ②확산·③주도 섹터 아님"
+      ]
+    },
+    {
+      "ticker": "003670",
+      "name": "포스코퓨처엠",
+      "sector": "2차전지/ESS",
       "eligible": false,
       "reasons": [
         "추세확인 ②확산·③주도 섹터 아님"
@@ -127,6 +126,15 @@
     {
       "ticker": "131970",
       "name": "두산테스나",
+      "sector": "반도체",
+      "eligible": false,
+      "reasons": [
+        "추세확인 ②확산·③주도 섹터 아님"
+      ]
+    },
+    {
+      "ticker": "166090",
+      "name": "하나머티리얼즈",
       "sector": "반도체",
       "eligible": false,
       "reasons": [
