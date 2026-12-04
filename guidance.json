@@ -1,11 +1,132 @@
 {
   "status": {
     "status": "정상",
-    "checked_at": "2026-11-13T16:29:06.815229+09:00",
+    "checked_at": "2026-12-04T15:54:53.469337+09:00",
     "failures": [],
-    "from": "2026-11-13",
-    "to": "2026-11-13",
-    "excluded": []
+    "from": "2025-10-30",
+    "to": "2026-12-04",
+    "excluded": [
+      {
+        "reason": "판매대수 목표만 제시; 매출·영업이익 미제공",
+        "document_name": "20260105800035.xml",
+        "sha256": "400e9fe2f4b90597467c36ae463a17e0d01660cbafdf9e1989b193c2e12f15e1",
+        "reviewed_at": "2026-09-21T18:23:17.085274+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260105800035",
+        "receipt": "20260105800035",
+        "ticker": "000270",
+        "name": "기아"
+      },
+      {
+        "reason": "판매대수 목표만 제시; 매출·영업이익 미제공",
+        "document_name": "20260105800384.xml",
+        "sha256": "465717c70197c9a8044e4a4451c02450f906f7bda5110afe3bfe2b8277d2499c",
+        "reviewed_at": "2026-09-21T18:23:17.085274+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260105800384",
+        "receipt": "20260105800384",
+        "ticker": "005380",
+        "name": "현대자동차"
+      },
+      {
+        "reason": "수주 목표만 제시; 매출·영업이익 미제공",
+        "document_name": "20260105800697.xml",
+        "sha256": "49b1130457c84c20e080d0c19a9dc56165d98b5e21b130d9ba4647b00e2fae69",
+        "reviewed_at": "2026-09-21T18:23:17.085776+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260105800697",
+        "receipt": "20260105800697",
+        "ticker": "009540",
+        "name": "HD한국조선해양"
+      },
+      {
+        "reason": "판매량 목표만 제시; 매출·영업이익 미제공",
+        "document_name": "20260130800409.xml",
+        "sha256": "5dc68121746d325006a743d3ff171eba0bb86afae081bff20d55bfe5a54a4add",
+        "reviewed_at": "2026-09-21T18:23:17.085776+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260130800409",
+        "receipt": "20260130800409",
+        "ticker": "004020",
+        "name": "현대제철"
+      },
+      {
+        "reason": "당기순이익 목표만 제시; 매출·영업이익 미제공",
+        "document_name": "20260205800766.xml",
+        "sha256": "0b9793a17a9bfa639bf2e2651e55925a7af9f4df87e29be470222694dd3ab8ea",
+        "reviewed_at": "2026-09-21T18:23:17.086275+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205800766",
+        "receipt": "20260205800766",
+        "ticker": "175330",
+        "name": "JB금융지주"
+      },
+      {
+        "reason": "PUBG IP 두 자릿수 성장 전망; 금액 범위 미제공",
+        "document_name": "20260209800895.xml",
+        "sha256": "07242e938dc2a0f64d86583dd3ca7f9d6041fd2dd4af0c52c890dce8e2c76695",
+        "reviewed_at": "2026-09-21T18:23:17.086275+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260209800895",
+        "receipt": "20260209800895",
+        "ticker": "259960",
+        "name": "크래프톤"
+      },
+      {
+        "reason": "판매량 등 사업계획; 매출·영업이익 금액 미제공",
+        "document_name": "20260209801331.xml",
+        "sha256": "022c49629d86e0937af80ee6ed7f62118da29818d2c1e393c06e9793225c51cd",
+        "reviewed_at": "2026-09-21T18:23:17.086778+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260209801331",
+        "receipt": "20260209801331",
+        "ticker": "010130",
+        "name": "고려아연"
+      },
+      {
+        "reason": "톡비즈 광고 두 자릿수 성장 목표; 전체 회사 금액 가이던스 아님",
+        "document_name": "20260212800074.xml",
+        "sha256": "e7fb490e7e47430a813d2af87f0971675e03511bce63f546aba40ae850eb4fec",
+        "reviewed_at": "2026-09-21T18:23:17.086778+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260212800074",
+        "receipt": "20260212800074",
+        "ticker": "035720",
+        "name": "카카오"
+      },
+      {
+        "reason": "첨부서류만 정정; DART 뷰어 확인. 연결된 원 공시 20260512900569 숫자 유지",
+        "document_name": "20260512900617.viewer.html",
+        "sha256": "b5ba80542b4aaf5e50f99d6826aaafd663b7e0f2d60c43021242dac12f6e6062",
+        "reviewed_at": "2026-09-21T18:23:17.096304+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260512900617",
+        "receipt": "20260512900617",
+        "ticker": "263750",
+        "name": "펄어비스"
+      },
+      {
+        "reason": "비상장 자회사 한세모빌리티 수주 목표만 제시; 매출·영업이익 미제공",
+        "document_name": "20261028800166.xml",
+        "sha256": "2517554fc6c505c9a870ed06eb4edd01110651e01b2dd8cfc85d7a8e1add4ddb",
+        "reviewed_at": "2026-12-04T15:54:51.470255+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028800166",
+        "receipt": "20261028800166",
+        "ticker": "016450",
+        "name": "한세예스24홀딩스"
+      },
+      {
+        "reason": "비상장 자회사 동아출판 교육콘텐츠 매출만 제시; 지주회사 전체 매출·영업이익 쌍 미제공",
+        "document_name": "20261028800168.xml",
+        "sha256": "c42afb657cd940a10d4685f567379ed1fe51a747004e9feb63dee37eb786be65",
+        "reviewed_at": "2026-12-04T15:54:51.470255+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028800168",
+        "receipt": "20261028800168",
+        "ticker": "016450",
+        "name": "한세예스24홀딩스"
+      },
+      {
+        "reason": "2026년 판매대수 목표 4,158,300→4,000,000 정정; 매출·영업이익 금액 미제공. 별도 위험 검토에 반영",
+        "document_name": "20261029800240.xml",
+        "sha256": "32d837d57655f4d35c70f3bb89cfe5f99389dd7d4a431c7e1fe90ff0d48eceb2",
+        "reviewed_at": "2026-12-04T15:54:51.470255+09:00",
+        "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029800240",
+        "receipt": "20261029800240",
+        "ticker": "005380",
+        "name": "현대자동차"
+      }
+    ]
   },
   "rows": [
     {
@@ -48,9 +169,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 26097743000000.0,
-        "operating_profit": 865876000000.0,
-        "as_of": "2026-11-12",
+        "sales": 26107635000000.0,
+        "operating_profit": 863348000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -137,9 +258,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 3404308999999.9995,
-        "operating_profit": 137335999999.99998,
-        "as_of": "2026-11-12",
+        "sales": 3413650000000.0,
+        "operating_profit": 137608000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -296,9 +417,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 2363500000000.0,
+        "sales": 2363533000000.0,
         "operating_profit": 161667000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -351,7 +472,7 @@
         "amount_unit": "원",
         "sales": 4060192000000.0,
         "operating_profit": 184146000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -359,6 +480,61 @@
         "operating_profit": null
       },
       "tags": [],
+      "comparison_status": "컨센서스 기간·회계기준 확인 필요",
+      "fetch_status": "정상"
+    },
+    {
+      "ticker": "005610",
+      "name": "삼립",
+      "period": "2026",
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "basis": "consolidated",
+      "amount_unit": "원",
+      "published_at": "2026-11-16",
+      "receipt": "20261116800495",
+      "is_correction": false,
+      "source": "OpenDART",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116800495",
+      "report_name": "연결재무제표기준영업실적등에대한전망(공정공시)              ",
+      "opm": {
+        "low": 0.38645347808130276,
+        "high": 0.38645347808130276,
+        "mid": 0.38645347808130276
+      },
+      "sales": {
+        "low": 3389800000000.0,
+        "high": 3389800000000.0,
+        "mid": 3389800000000.0
+      },
+      "operating_profit": {
+        "low": 13100000000.0,
+        "high": 13100000000.0,
+        "mid": 13100000000.0
+      },
+      "active": true,
+      "revision": 1,
+      "changes": {
+        "sales": "신규",
+        "operating_profit": "신규"
+      },
+      "consensus": {
+        "ticker": "005610",
+        "period": "2026",
+        "basis": null,
+        "amount_unit": "원",
+        "sales": 3414600000000.0,
+        "operating_profit": 12050000000.0,
+        "as_of": "2026-12-03",
+        "source": "외부 집계 컨센서스"
+      },
+      "guidance_vs_consensus_gap": {
+        "sales": null,
+        "operating_profit": null
+      },
+      "tags": [
+        "NEW"
+      ],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -394,9 +570,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 565000000000.0,
-        "operating_profit": 143000000000.0,
-        "as_of": "2026-11-12",
+        "sales": 531000000000.0,
+        "operating_profit": 139000000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -439,9 +615,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 10755035000000.0,
-        "operating_profit": 382255000000.0,
-        "as_of": "2026-11-12",
+        "sales": 10735800000000.0,
+        "operating_profit": 382077000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -484,9 +660,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 34343780000000.0,
-        "operating_profit": 6070453000000.0,
-        "as_of": "2026-11-12",
+        "sales": 34328887000000.0,
+        "operating_profit": 6061980000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -529,9 +705,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 12785025000000.0,
-        "operating_profit": 1361150000000.0,
-        "as_of": "2026-11-12",
+        "sales": 12778810000000.0,
+        "operating_profit": 1361029000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -690,9 +866,7 @@
         "sales": null,
         "operating_profit": null
       },
-      "tags": [
-        "NEW"
-      ],
+      "tags": [],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -736,9 +910,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 2604200000000.0,
-        "operating_profit": 243000000000.0,
-        "as_of": "2026-11-12",
+        "sales": 2542600000000.0,
+        "operating_profit": 226500000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -791,7 +965,7 @@
         "amount_unit": "원",
         "sales": 5696933000000.0,
         "operating_profit": 995700000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -842,10 +1016,10 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 10518281000000.0,
-        "operating_profit": 1095726000000.0,
-        "as_of": "2026-11-12",
-        "source": "참고 컨센서스"
+        "sales": 11032705000000.0,
+        "operating_profit": 1392232000000.0,
+        "as_of": "2026-12-03",
+        "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
         "sales": null,
@@ -887,9 +1061,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 46719693000000.0,
-        "operating_profit": 3974680000000.0005,
-        "as_of": "2026-11-12",
+        "sales": 46801171000000.0,
+        "operating_profit": 3995086000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -940,9 +1114,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 381050000000.0,
-        "operating_profit": 48900000000.0,
-        "as_of": "2026-11-12",
+        "sales": 381875000000.0,
+        "operating_profit": 39525000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1038,9 +1212,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 15441381500000.0,
-        "operating_profit": 1150513000000.0,
-        "as_of": "2026-11-12",
+        "sales": 15438472500000.0,
+        "operating_profit": 1149045000000.0,
+        "as_of": "2026-12-03",
         "source": "유효 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1127,9 +1301,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 18444679000000.0,
-        "operating_profit": 1117193000000.0,
-        "as_of": "2026-11-12",
+        "sales": 18400167000000.0,
+        "operating_profit": 1115480000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1216,9 +1390,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 8282470000000.0,
-        "operating_profit": 994875000000.0,
-        "as_of": "2026-11-12",
+        "sales": 8272467999999.999,
+        "operating_profit": 986062999999.9999,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1261,9 +1435,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 2825255000000.0,
-        "operating_profit": 560730000000.0,
-        "as_of": "2026-11-12",
+        "sales": 2816105000000.0,
+        "operating_profit": 564737000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1306,9 +1480,9 @@
         "period": "2027",
         "basis": null,
         "amount_unit": "원",
-        "sales": 3263060000000.0,
-        "operating_profit": 589315000000.0,
-        "as_of": "2026-11-12",
+        "sales": 3270163000000.0,
+        "operating_profit": 582437000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1353,10 +1527,10 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 615400000000.0,
-        "operating_profit": 32100000000.0,
-        "as_of": "2026-05-19",
-        "source": "개별 추정치"
+        "sales": 598800000000.0,
+        "operating_profit": 23000000000.0,
+        "as_of": "2026-12-03",
+        "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
         "sales": null,
@@ -1398,9 +1572,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 179170000000.0,
-        "operating_profit": 19820000000.0,
-        "as_of": "2026-11-12",
+        "sales": 171520000000.0,
+        "operating_profit": 15894999999.999998,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1561,9 +1735,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 7815755000000.0,
-        "operating_profit": 848775000000.0,
-        "as_of": "2026-11-12",
+        "sales": 7817767000000.0,
+        "operating_profit": 846929000000.0001,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1606,9 +1780,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 5173432000000.0,
-        "operating_profit": 336173000000.0,
-        "as_of": "2026-11-12",
+        "sales": 5157600000000.0,
+        "operating_profit": 333661000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1651,9 +1825,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 57445882999999.99,
-        "operating_profit": 1458325000000.0,
-        "as_of": "2026-11-12",
+        "sales": 57157842000000.01,
+        "operating_profit": 1389517000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1704,10 +1878,10 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 342800000000.0,
-        "operating_profit": 102025000000.0,
-        "as_of": "2026-11-12",
-        "source": "참고 컨센서스"
+        "sales": 322100000000.0,
+        "operating_profit": 93950000000.0,
+        "as_of": "2026-12-03",
+        "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
         "sales": null,
@@ -1749,9 +1923,7 @@
         "sales": null,
         "operating_profit": null
       },
-      "tags": [
-        "NEW"
-      ],
+      "tags": [],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -1787,9 +1959,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 1363000000000.0,
-        "operating_profit": 123000000000.0,
-        "as_of": "2026-10-26",
+        "sales": 1366500000000.0,
+        "operating_profit": 90533000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1842,7 +2014,7 @@
         "amount_unit": "원",
         "sales": 3862200000000.0,
         "operating_profit": 354083500000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "참고 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1885,9 +2057,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 634900000000.0,
-        "operating_profit": 165525000000.0,
-        "as_of": "2026-11-12",
+        "sales": 637744000000.0,
+        "operating_profit": 166456000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -1932,7 +2104,7 @@
         "amount_unit": "원",
         "sales": 4998411000000.0,
         "operating_profit": 574678000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2107,9 +2279,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 4709771000000.0,
-        "operating_profit": 615857000000.0,
-        "as_of": "2026-11-12",
+        "sales": 4702257000000.0,
+        "operating_profit": 592671000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2160,9 +2332,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 34030117000000.0,
-        "operating_profit": 2146250000000.0,
-        "as_of": "2026-11-12",
+        "sales": 34109256000000.0,
+        "operating_profit": 2137928000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2215,7 +2387,7 @@
         "amount_unit": "원",
         "sales": 3041625000000.0,
         "operating_profit": 346069000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "참고 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2342,7 +2514,7 @@
         "amount_unit": "원",
         "sales": 176200000000.0,
         "operating_profit": 36000000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2393,18 +2565,16 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 310888000000.0,
-        "operating_profit": 101263000000.0,
-        "as_of": "2026-11-12",
+        "sales": 309286000000.0,
+        "operating_profit": 99600000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
         "sales": null,
         "operating_profit": null
       },
-      "tags": [
-        "NEW"
-      ],
+      "tags": [],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -2440,9 +2610,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 641400000000.0,
-        "operating_profit": 56886000000.0,
-        "as_of": "2026-11-12",
+        "sales": 617638000000.0,
+        "operating_profit": 63600000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2493,9 +2663,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 6185662000000.0,
-        "operating_profit": 385915000000.0,
-        "as_of": "2026-11-12",
+        "sales": 6182964000000.0,
+        "operating_profit": 384371000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2538,18 +2708,16 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 2090871000000.0,
-        "operating_profit": 98657000000.0,
-        "as_of": "2026-11-12",
+        "sales": 2079900000000.0,
+        "operating_profit": 73525000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
         "sales": null,
         "operating_profit": null
       },
-      "tags": [
-        "NEW"
-      ],
+      "tags": [],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -2585,18 +2753,16 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 2090871000000.0,
-        "operating_profit": 98657000000.0,
-        "as_of": "2026-11-12",
+        "sales": 2079900000000.0,
+        "operating_profit": 73525000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
         "sales": null,
         "operating_profit": null
       },
-      "tags": [
-        "NEW"
-      ],
+      "tags": [],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -2684,9 +2850,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 135433000000.0,
-        "operating_profit": 26533000000.0,
-        "as_of": "2026-11-12",
+        "sales": 134417000000.0,
+        "operating_profit": 25750000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2817,9 +2983,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 28952667000000.0,
-        "operating_profit": 274333000000.0,
-        "as_of": "2026-11-12",
+        "sales": 28900764000000.0,
+        "operating_profit": 223264000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -2961,7 +3127,7 @@
         "amount_unit": "원",
         "sales": 222150000000.0,
         "operating_profit": 16650000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3004,9 +3170,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 9650942000000.0,
-        "operating_profit": 342658000000.0,
-        "as_of": "2026-11-12",
+        "sales": 9632281000000.0,
+        "operating_profit": 337829000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3049,9 +3215,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 5512577000000.0,
-        "operating_profit": 2461192000000.0,
-        "as_of": "2026-11-12",
+        "sales": 5525808000000.0,
+        "operating_profit": 2453267000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3094,9 +3260,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 424421000000.0,
-        "operating_profit": 181514000000.0,
-        "as_of": "2026-11-12",
+        "sales": 379607000000.0,
+        "operating_profit": 146436000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3237,7 +3403,7 @@
         "amount_unit": "원",
         "sales": 9431557000000.0,
         "operating_profit": 824829000000.0001,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3404,9 +3570,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 757750000000.0,
-        "operating_profit": 335600000000.0,
-        "as_of": "2026-11-12",
+        "sales": 742733000000.0,
+        "operating_profit": 334667000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3449,9 +3615,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 4645128000000.0,
-        "operating_profit": 1173956000000.0,
-        "as_of": "2026-11-12",
+        "sales": 4639984000000.0,
+        "operating_profit": 1172184000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3502,9 +3668,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 9137786000000.0,
-        "operating_profit": 748771000000.0,
-        "as_of": "2026-11-12",
+        "sales": 9005314000000.0,
+        "operating_profit": 731600000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3594,7 +3760,7 @@
         "amount_unit": "원",
         "sales": 3898921000000.0,
         "operating_profit": 548129000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3602,6 +3768,53 @@
         "operating_profit": null
       },
       "tags": [],
+      "comparison_status": "컨센서스 기간·회계기준 확인 필요",
+      "fetch_status": "정상"
+    },
+    {
+      "ticker": "295310",
+      "name": "에이치브이엠",
+      "period": "2026",
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "basis": "separate",
+      "amount_unit": "원",
+      "published_at": "2026-11-16",
+      "receipt": "20261116902467",
+      "is_correction": false,
+      "source": "OpenDART",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116902467",
+      "report_name": "영업실적등에대한전망(공정공시)              ",
+      "opm": null,
+      "sales": {
+        "low": 119100000000.0,
+        "high": 119100000000.0,
+        "mid": 119100000000.0
+      },
+      "operating_profit": null,
+      "active": true,
+      "revision": 1,
+      "changes": {
+        "sales": "신규",
+        "operating_profit": "신규"
+      },
+      "consensus": {
+        "ticker": "295310",
+        "period": "2026",
+        "basis": null,
+        "amount_unit": "원",
+        "sales": 115771000000.0,
+        "operating_profit": 13713999999.999998,
+        "as_of": "2026-12-03",
+        "source": "외부 집계 컨센서스"
+      },
+      "guidance_vs_consensus_gap": {
+        "sales": null,
+        "operating_profit": null
+      },
+      "tags": [
+        "NEW"
+      ],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -3637,9 +3850,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 4884638000000.0,
-        "operating_profit": 280462000000.0,
-        "as_of": "2026-11-12",
+        "sales": 4876163000000.0,
+        "operating_profit": 279975000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3647,6 +3860,98 @@
         "operating_profit": null
       },
       "tags": [],
+      "comparison_status": "컨센서스 기간·회계기준 확인 필요",
+      "fetch_status": "정상"
+    },
+    {
+      "ticker": "310200",
+      "name": "애니플러스",
+      "period": "2026",
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "basis": "consolidated",
+      "amount_unit": "원",
+      "published_at": "2026-12-02",
+      "receipt": "20261202900146",
+      "is_correction": false,
+      "source": "OpenDART",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202900146",
+      "report_name": "연결재무제표기준영업실적등에대한전망(공정공시)              ",
+      "opm": {
+        "low": 8.661417322834646,
+        "high": 8.661417322834646,
+        "mid": 8.661417322834646
+      },
+      "sales": {
+        "low": 127000000000.0,
+        "high": 127000000000.0,
+        "mid": 127000000000.0
+      },
+      "operating_profit": {
+        "low": 11000000000.0,
+        "high": 11000000000.0,
+        "mid": 11000000000.0
+      },
+      "active": true,
+      "revision": 1,
+      "changes": {
+        "sales": "신규",
+        "operating_profit": "신규"
+      },
+      "consensus": null,
+      "guidance_vs_consensus_gap": {
+        "sales": null,
+        "operating_profit": null
+      },
+      "tags": [
+        "NEW"
+      ],
+      "comparison_status": "컨센서스 기간·회계기준 확인 필요",
+      "fetch_status": "정상"
+    },
+    {
+      "ticker": "310200",
+      "name": "애니플러스",
+      "period": "2027",
+      "period_start": "2027-01-01",
+      "period_end": "2027-12-31",
+      "basis": "consolidated",
+      "amount_unit": "원",
+      "published_at": "2026-12-02",
+      "receipt": "20261202900146",
+      "is_correction": false,
+      "source": "OpenDART",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202900146",
+      "report_name": "연결재무제표기준영업실적등에대한전망(공정공시)              ",
+      "opm": {
+        "low": 16.0,
+        "high": 16.0,
+        "mid": 16.0
+      },
+      "sales": {
+        "low": 150000000000.0,
+        "high": 150000000000.0,
+        "mid": 150000000000.0
+      },
+      "operating_profit": {
+        "low": 24000000000.0,
+        "high": 24000000000.0,
+        "mid": 24000000000.0
+      },
+      "active": true,
+      "revision": 1,
+      "changes": {
+        "sales": "신규",
+        "operating_profit": "신규"
+      },
+      "consensus": null,
+      "guidance_vs_consensus_gap": {
+        "sales": null,
+        "operating_profit": null
+      },
+      "tags": [
+        "NEW"
+      ],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -3682,9 +3987,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 1492920000000.0,
-        "operating_profit": 51760000000.0,
-        "as_of": "2026-11-12",
+        "sales": 1480150000000.0,
+        "operating_profit": 50450000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3727,9 +4032,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 671067000000.0,
-        "operating_profit": 120633000000.0,
-        "as_of": "2026-11-12",
+        "sales": 649467000000.0,
+        "operating_profit": 112467000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3772,9 +4077,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 24396050000000.0,
-        "operating_profit": 3877982000000.0,
-        "as_of": "2026-11-12",
+        "sales": 24356818000000.0,
+        "operating_profit": 3860476999999.9995,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3817,9 +4122,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 555600000000.0,
-        "operating_profit": -75350000000.0,
-        "as_of": "2026-10-26",
+        "sales": 489333000000.0,
+        "operating_profit": -105267000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3898,9 +4203,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 6730495000000.0,
-        "operating_profit": 539505000000.0,
-        "as_of": "2026-11-12",
+        "sales": 6725917000000.0,
+        "operating_profit": 539578000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -3997,7 +4302,7 @@
         "amount_unit": "원",
         "sales": 92700000000.0,
         "operating_profit": 23900000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -4005,6 +4310,61 @@
         "operating_profit": null
       },
       "tags": [],
+      "comparison_status": "컨센서스 기간·회계기준 확인 필요",
+      "fetch_status": "정상"
+    },
+    {
+      "ticker": "440110",
+      "name": "파두",
+      "period": "2026",
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "basis": "consolidated",
+      "amount_unit": "원",
+      "published_at": "2026-11-25",
+      "receipt": "20261125900365",
+      "is_correction": false,
+      "source": "OpenDART",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125900365",
+      "report_name": "연결재무제표기준영업실적등에대한전망(공정공시)              ",
+      "opm": {
+        "low": 20.238095238095237,
+        "high": 20.238095238095237,
+        "mid": 20.238095238095237
+      },
+      "sales": {
+        "low": 420000000000.0,
+        "high": 420000000000.0,
+        "mid": 420000000000.0
+      },
+      "operating_profit": {
+        "low": 85000000000.0,
+        "high": 85000000000.0,
+        "mid": 85000000000.0
+      },
+      "active": true,
+      "revision": 1,
+      "changes": {
+        "sales": "신규",
+        "operating_profit": "신규"
+      },
+      "consensus": {
+        "ticker": "440110",
+        "period": "2026",
+        "basis": null,
+        "amount_unit": "원",
+        "sales": 427150000000.0,
+        "operating_profit": 90000000000.0,
+        "as_of": "2026-12-03",
+        "source": "외부 집계 컨센서스"
+      },
+      "guidance_vs_consensus_gap": {
+        "sales": null,
+        "operating_profit": null
+      },
+      "tags": [
+        "NEW"
+      ],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -4078,7 +4438,7 @@
         "amount_unit": "원",
         "sales": 2438679000000.0,
         "operating_profit": 397643000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -4086,6 +4446,82 @@
         "operating_profit": null
       },
       "tags": [],
+      "comparison_status": "컨센서스 기간·회계기준 확인 필요",
+      "fetch_status": "정상"
+    },
+    {
+      "ticker": "460470",
+      "name": "아이빔테크놀로지",
+      "period": "2026",
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "basis": "separate",
+      "amount_unit": "원",
+      "published_at": "2026-12-03",
+      "receipt": "20261203900263",
+      "is_correction": false,
+      "source": "OpenDART",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203900263",
+      "report_name": "영업실적등에대한전망(공정공시)              ",
+      "opm": null,
+      "sales": {
+        "low": 5800000000.0,
+        "high": 5800000000.0,
+        "mid": 5800000000.0
+      },
+      "operating_profit": null,
+      "active": true,
+      "revision": 1,
+      "changes": {
+        "sales": "신규",
+        "operating_profit": "신규"
+      },
+      "consensus": null,
+      "guidance_vs_consensus_gap": {
+        "sales": null,
+        "operating_profit": null
+      },
+      "tags": [
+        "NEW"
+      ],
+      "comparison_status": "컨센서스 기간·회계기준 확인 필요",
+      "fetch_status": "정상"
+    },
+    {
+      "ticker": "460470",
+      "name": "아이빔테크놀로지",
+      "period": "2027",
+      "period_start": "2027-01-01",
+      "period_end": "2027-12-31",
+      "basis": "separate",
+      "amount_unit": "원",
+      "published_at": "2026-12-03",
+      "receipt": "20261203900263",
+      "is_correction": false,
+      "source": "OpenDART",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203900263",
+      "report_name": "영업실적등에대한전망(공정공시)              ",
+      "opm": null,
+      "sales": {
+        "low": 13600000000.0,
+        "high": 13600000000.0,
+        "mid": 13600000000.0
+      },
+      "operating_profit": null,
+      "active": true,
+      "revision": 1,
+      "changes": {
+        "sales": "신규",
+        "operating_profit": "신규"
+      },
+      "consensus": null,
+      "guidance_vs_consensus_gap": {
+        "sales": null,
+        "operating_profit": null
+      },
+      "tags": [
+        "NEW"
+      ],
       "comparison_status": "컨센서스 기간·회계기준 확인 필요",
       "fetch_status": "정상"
     },
@@ -4129,9 +4565,9 @@
         "period": "2026",
         "basis": null,
         "amount_unit": "원",
-        "sales": 107500000000.0,
-        "operating_profit": 21200000000.0,
-        "as_of": "2026-11-12",
+        "sales": 92600000000.0,
+        "operating_profit": 6000000000.0,
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -4176,7 +4612,7 @@
         "amount_unit": "원",
         "sales": 116000000000.0,
         "operating_profit": 22000000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -4221,7 +4657,7 @@
         "amount_unit": "원",
         "sales": 12350000000.0,
         "operating_profit": -5400000000.0,
-        "as_of": "2026-11-12",
+        "as_of": "2026-12-03",
         "source": "외부 집계 컨센서스"
       },
       "guidance_vs_consensus_gap": {
@@ -4235,8 +4671,8 @@
   ],
   "gap_threshold": 0.05,
   "coverage": {
-    "activeRows": 92,
-    "activeTickers": 87,
+    "activeRows": 99,
+    "activeTickers": 92,
     "comparableRows": 0
   },
   "policy": "가이던스와 외부 컨센서스를 함께 표시. 같은 종목·기간·항목에서 최신 컨센서스와 가이던스 중 발표일이 더 최신인 값을 사용하고 같은 날이면 가이던스를 우선. 날짜·증권사 수 점수·가중치 없음. 가치 원점수에는 미반영."

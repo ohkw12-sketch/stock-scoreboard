@@ -146,7 +146,12 @@
   ],
   "collection": {
     "status": "실패·이전유지",
-    "checkedAtKST": "2026-11-06T13:23:52+09:00",
-    "reason": "HTTPError"
+    "checkedAtKST": "2026-12-04T16:12:42+09:00",
+    "reason": "기존 공개 수집 경로 HTTP 오류; 대체 공식 웹에서 뉴스 본문·리포트 로그인 필요 확인",
+    "attemptedSources": [
+      "https://saveticker.com/api/news/list",
+      "https://saveticker.com/app/report",
+      "https://saveticker.com/news"
+    ]
   }
 }

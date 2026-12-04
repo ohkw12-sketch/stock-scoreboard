@@ -1,18 +1,28 @@
 {
   "schemaVersion": 1,
   "ruleVersion": "combined-trend-4.0",
-  "snapshotId": "7406505f81e59b042c90608451ed9232bf2d9b1c81c0543c5b7fe2e480a792d0",
-  "generatedAt": "2026-11-13T16:30:43+09:00",
-  "sourceDate": "2026-11-13",
-  "status": "공개 확인 완료 · 추천 기록 보존",
-  "publicationState": "confirmed",
+  "snapshotId": "520e9ac07ca56215242aef34dda3cab214cf466ac9132e800c501b37a0c6c469",
+  "generatedAt": "2026-12-04T16:03:07+09:00",
+  "sourceDate": "2026-12-04",
+  "status": "공개 확인 대기 · 성과 기록은 사이트 반영 확인 후 시작",
+  "publicationState": "prepared",
   "candidateCount": 0,
   "matchedCandidateCount": 0,
   "rows": [],
   "_audit": [
     {
-      "ticker": "003160",
-      "name": "디아이",
+      "ticker": "000640",
+      "name": "동아제약",
+      "sector": "화장품",
+      "eligible": false,
+      "reasons": [
+        "추세확인 ②확산·③주도 섹터 아님",
+        "5일 상승률·20일선 이격 또는 추세 조건 미충족"
+      ]
+    },
+    {
+      "ticker": "000660",
+      "name": "SK하이닉스",
       "sector": "반도체",
       "eligible": false,
       "reasons": [
@@ -21,13 +31,30 @@
       ]
     },
     {
+      "ticker": "003160",
+      "name": "디아이",
+      "sector": "반도체",
+      "eligible": false,
+      "reasons": [
+        "추세확인 ②확산·③주도 섹터 아님"
+      ]
+    },
+    {
+      "ticker": "005070",
+      "name": "코스모신소재",
+      "sector": "2차전지/ESS",
+      "eligible": false,
+      "reasons": [
+        "추세확인 ②확산·③주도 섹터 아님"
+      ]
+    },
+    {
       "ticker": "005930",
       "name": "삼성전자",
       "sector": "반도체",
       "eligible": false,
       "reasons": [
-        "추세확인 ②확산·③주도 섹터 아님",
-        "5일 상승률·20일선 이격 또는 추세 조건 미충족"
+        "추세확인 ②확산·③주도 섹터 아님"
       ]
     },
     {
@@ -41,9 +68,9 @@
       ]
     },
     {
-      "ticker": "031980",
-      "name": "피에스케이홀딩스",
-      "sector": "특수 목적용 기계 제조업",
+      "ticker": "036540",
+      "name": "SFA반도체",
+      "sector": "반도체",
       "eligible": false,
       "reasons": [
         "추세확인 ②확산·③주도 섹터 아님",
@@ -56,8 +83,7 @@
       "sector": "특수 목적용 기계 제조업",
       "eligible": false,
       "reasons": [
-        "추세확인 ②확산·③주도 섹터 아님",
-        "5일 상승률·20일선 이격 또는 추세 조건 미충족"
+        "추세확인 ②확산·③주도 섹터 아님"
       ]
     },
     {
@@ -76,24 +102,13 @@
       "sector": "반도체",
       "eligible": false,
       "reasons": [
-        "추세확인 ②확산·③주도 섹터 아님",
-        "5일 상승률·20일선 이격 또는 추세 조건 미충족"
+        "추세확인 ②확산·③주도 섹터 아님"
       ]
     },
     {
-      "ticker": "060370",
-      "name": "LS마린솔루션",
-      "sector": "전기 및 통신 공사업",
-      "eligible": false,
-      "reasons": [
-        "추세확인 ②확산·③주도 섹터 아님",
-        "5일 상승률·20일선 이격 또는 추세 조건 미충족"
-      ]
-    },
-    {
-      "ticker": "073490",
-      "name": "LIG아큐버",
-      "sector": "통신 및 방송 장비 제조업",
+      "ticker": "053610",
+      "name": "프로텍",
+      "sector": "특수 목적용 기계 제조업",
       "eligible": false,
       "reasons": [
         "추세확인 ②확산·③주도 섹터 아님",
@@ -106,7 +121,6 @@
       "sector": "전동기, 발전기 및 전기 변환 · 공급 · 제어 장치 제조업",
       "eligible": false,
       "reasons": [
-        "추세확인 ②확산·③주도 섹터 아님",
         "5일 상승률·20일선 이격 또는 추세 조건 미충족"
       ]
     },
@@ -116,13 +130,12 @@
       "sector": "반도체",
       "eligible": false,
       "reasons": [
-        "추세확인 ②확산·③주도 섹터 아님",
-        "5일 상승률·20일선 이격 또는 추세 조건 미충족"
+        "추세확인 ②확산·③주도 섹터 아님"
       ]
     },
     {
-      "ticker": "166090",
-      "name": "하나머티리얼즈",
+      "ticker": "170920",
+      "name": "엘티씨",
       "sector": "반도체",
       "eligible": false,
       "reasons": [
@@ -131,9 +144,9 @@
       ]
     },
     {
-      "ticker": "170920",
-      "name": "엘티씨",
-      "sector": "반도체",
+      "ticker": "178320",
+      "name": "서진시스템",
+      "sector": "기타 전기장비 제조업",
       "eligible": false,
       "reasons": [
         "추세확인 ②확산·③주도 섹터 아님",
@@ -161,9 +174,27 @@
       ]
     },
     {
-      "ticker": "332570",
-      "name": "PS일렉트로닉스",
-      "sector": "전자부품 제조업",
+      "ticker": "240810",
+      "name": "원익IPS",
+      "sector": "반도체",
+      "eligible": false,
+      "reasons": [
+        "추세확인 ②확산·③주도 섹터 아님"
+      ]
+    },
+    {
+      "ticker": "251970",
+      "name": "펌텍코리아",
+      "sector": "화장품",
+      "eligible": false,
+      "reasons": [
+        "추세확인 ②확산·③주도 섹터 아님"
+      ]
+    },
+    {
+      "ticker": "257720",
+      "name": "실리콘투",
+      "sector": "화장품",
       "eligible": false,
       "reasons": [
         "추세확인 ②확산·③주도 섹터 아님",
@@ -171,8 +202,8 @@
       ]
     },
     {
-      "ticker": "353200",
-      "name": "대덕전자",
+      "ticker": "332570",
+      "name": "PS일렉트로닉스",
       "sector": "전자부품 제조업",
       "eligible": false,
       "reasons": [
@@ -186,8 +217,16 @@
       "sector": "특수 목적용 기계 제조업",
       "eligible": false,
       "reasons": [
-        "추세확인 ②확산·③주도 섹터 아님",
-        "5일 상승률·20일선 이격 또는 추세 조건 미충족"
+        "추세확인 ②확산·③주도 섹터 아님"
+      ]
+    },
+    {
+      "ticker": "439260",
+      "name": "대한조선",
+      "sector": "조선",
+      "eligible": false,
+      "reasons": [
+        "추세확인 ②확산·③주도 섹터 아님"
       ]
     },
     {
@@ -203,9 +242,9 @@
   ],
   "feedback": {
     "version": "feedback-1.0",
-    "cutoffDate": "2026-11-13",
+    "cutoffDate": "2026-12-04",
     "horizon": 20,
-    "sampleCount": 540,
+    "sampleCount": 547,
     "patterns": [
       {
         "pattern": [
@@ -346,23 +385,6 @@
       },
       {
         "pattern": [
-          "가치성장:무감점",
-          "가치성장:판정 불가"
-        ],
-        "label": "가치성장 무감점 + 가치성장 판정 불가",
-        "horizon": 20,
-        "sampleCount": 3,
-        "recommendationDays": 2,
-        "meanReturnPct": -3.5,
-        "medianReturnPct": 0.879,
-        "winRatePct": 66.67,
-        "score": 0.2028,
-        "status": "초기 관찰",
-        "archiveSampleCount": 0,
-        "rank": 9
-      },
-      {
-        "pattern": [
           "가치성장:위험감점",
           "가치성장:일부 가격 반응",
           "진입"
@@ -377,7 +399,7 @@
         "score": -0.3213,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 10
+        "rank": 9
       },
       {
         "pattern": [
@@ -395,23 +417,7 @@
         "score": -0.3213,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 11
-      },
-      {
-        "pattern": [
-          "가치성장:판정 불가"
-        ],
-        "label": "가치성장 판정 불가",
-        "horizon": 20,
-        "sampleCount": 5,
-        "recommendationDays": 4,
-        "meanReturnPct": -13.976,
-        "medianReturnPct": -1.209,
-        "winRatePct": 40.0,
-        "score": -0.4029,
-        "status": "초기 관찰",
-        "archiveSampleCount": 0,
-        "rank": 12
+        "rank": 10
       },
       {
         "pattern": [
@@ -429,7 +435,7 @@
         "score": -1.4555,
         "status": "초기 관찰",
         "archiveSampleCount": 1,
-        "rank": 13
+        "rank": 11
       },
       {
         "pattern": [
@@ -447,7 +453,7 @@
         "score": -1.5714,
         "status": "초기 관찰",
         "archiveSampleCount": 3,
-        "rank": 14
+        "rank": 12
       },
       {
         "pattern": [
@@ -465,7 +471,7 @@
         "score": -1.5714,
         "status": "초기 관찰",
         "archiveSampleCount": 3,
-        "rank": 15
+        "rank": 13
       },
       {
         "pattern": [
@@ -482,7 +488,7 @@
         "score": -1.75,
         "status": "누적 관찰",
         "archiveSampleCount": 26,
-        "rank": 16
+        "rank": 14
       },
       {
         "pattern": [
@@ -499,7 +505,7 @@
         "score": -1.8771,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 17
+        "rank": 15
       },
       {
         "pattern": [
@@ -516,7 +522,7 @@
         "score": -1.8771,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 18
+        "rank": 16
       },
       {
         "pattern": [
@@ -533,7 +539,7 @@
         "score": -1.8771,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 19
+        "rank": 17
       },
       {
         "pattern": [
@@ -550,7 +556,7 @@
         "score": -1.8771,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 20
+        "rank": 18
       },
       {
         "pattern": [
@@ -568,7 +574,7 @@
         "score": -1.9596,
         "status": "초기 관찰",
         "archiveSampleCount": 2,
-        "rank": 21
+        "rank": 19
       },
       {
         "pattern": [
@@ -585,7 +591,7 @@
         "score": -1.9596,
         "status": "초기 관찰",
         "archiveSampleCount": 2,
-        "rank": 22
+        "rank": 20
       },
       {
         "pattern": [
@@ -603,7 +609,7 @@
         "score": -1.9996,
         "status": "초기 관찰",
         "archiveSampleCount": 1,
-        "rank": 23
+        "rank": 21
       },
       {
         "pattern": [
@@ -620,7 +626,7 @@
         "score": -1.9996,
         "status": "초기 관찰",
         "archiveSampleCount": 1,
-        "rank": 24
+        "rank": 22
       },
       {
         "pattern": [
@@ -637,7 +643,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 25
+        "rank": 23
       },
       {
         "pattern": [
@@ -655,7 +661,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 26
+        "rank": 24
       },
       {
         "pattern": [
@@ -673,7 +679,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 27
+        "rank": 25
       },
       {
         "pattern": [
@@ -690,7 +696,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 28
+        "rank": 26
       },
       {
         "pattern": [
@@ -707,7 +713,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 29
+        "rank": 27
       },
       {
         "pattern": [
@@ -725,7 +731,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 30
+        "rank": 28
       },
       {
         "pattern": [
@@ -743,7 +749,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 31
+        "rank": 29
       },
       {
         "pattern": [
@@ -760,7 +766,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 32
+        "rank": 30
       },
       {
         "pattern": [
@@ -778,7 +784,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 33
+        "rank": 31
       },
       {
         "pattern": [
@@ -796,7 +802,7 @@
         "score": -2.0063,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 34
+        "rank": 32
       },
       {
         "pattern": [
@@ -814,7 +820,7 @@
         "score": -2.1024,
         "status": "초기 관찰",
         "archiveSampleCount": 3,
-        "rank": 35
+        "rank": 33
       },
       {
         "pattern": [
@@ -831,7 +837,7 @@
         "score": -2.125,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 36
+        "rank": 34
       },
       {
         "pattern": [
@@ -848,7 +854,7 @@
         "score": -2.1527,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 37
+        "rank": 35
       },
       {
         "pattern": [
@@ -864,7 +870,7 @@
         "score": -2.1708,
         "status": "누적 관찰",
         "archiveSampleCount": 26,
-        "rank": 38
+        "rank": 36
       },
       {
         "pattern": [
@@ -881,7 +887,7 @@
         "score": -2.356,
         "status": "초기 관찰",
         "archiveSampleCount": 3,
-        "rank": 39
+        "rank": 37
       },
       {
         "pattern": [
@@ -897,7 +903,7 @@
         "score": -2.3853,
         "status": "누적 관찰",
         "archiveSampleCount": 70,
-        "rank": 40
+        "rank": 38
       },
       {
         "pattern": [
@@ -914,7 +920,7 @@
         "score": -2.4492,
         "status": "초기 관찰",
         "archiveSampleCount": 4,
-        "rank": 41
+        "rank": 39
       },
       {
         "pattern": [
@@ -931,7 +937,7 @@
         "score": -2.4509,
         "status": "초기 관찰",
         "archiveSampleCount": 3,
-        "rank": 42
+        "rank": 40
       },
       {
         "pattern": [
@@ -949,7 +955,7 @@
         "score": -2.4509,
         "status": "초기 관찰",
         "archiveSampleCount": 3,
-        "rank": 43
+        "rank": 41
       },
       {
         "pattern": [
@@ -966,7 +972,7 @@
         "score": -2.4693,
         "status": "누적 관찰",
         "archiveSampleCount": 7,
-        "rank": 44
+        "rank": 42
       },
       {
         "pattern": [
@@ -982,7 +988,7 @@
         "score": -2.4957,
         "status": "누적 관찰",
         "archiveSampleCount": 9,
-        "rank": 45
+        "rank": 43
       },
       {
         "pattern": [
@@ -1000,7 +1006,7 @@
         "score": -2.625,
         "status": "초기 관찰",
         "archiveSampleCount": 2,
-        "rank": 46
+        "rank": 44
       },
       {
         "pattern": [
@@ -1017,7 +1023,7 @@
         "score": -2.625,
         "status": "초기 관찰",
         "archiveSampleCount": 2,
-        "rank": 47
+        "rank": 45
       },
       {
         "pattern": [
@@ -1034,7 +1040,7 @@
         "score": -2.6251,
         "status": "초기 관찰",
         "archiveSampleCount": 2,
-        "rank": 48
+        "rank": 46
       },
       {
         "pattern": [
@@ -1050,7 +1056,7 @@
         "score": -2.8046,
         "status": "누적 관찰",
         "archiveSampleCount": 61,
-        "rank": 49
+        "rank": 47
       },
       {
         "pattern": [
@@ -1067,7 +1073,7 @@
         "score": -2.898,
         "status": "초기 관찰",
         "archiveSampleCount": 1,
-        "rank": 50
+        "rank": 48
       },
       {
         "pattern": [
@@ -1084,7 +1090,7 @@
         "score": -2.9802,
         "status": "누적 관찰",
         "archiveSampleCount": 10,
-        "rank": 51
+        "rank": 49
       },
       {
         "pattern": [
@@ -1101,7 +1107,7 @@
         "score": -3.2691,
         "status": "누적 관찰",
         "archiveSampleCount": 8,
-        "rank": 52
+        "rank": 50
       },
       {
         "pattern": [
@@ -1119,7 +1125,7 @@
         "score": -3.3038,
         "status": "누적 관찰",
         "archiveSampleCount": 6,
-        "rank": 53
+        "rank": 51
       },
       {
         "pattern": [
@@ -1136,7 +1142,7 @@
         "score": -3.3038,
         "status": "누적 관찰",
         "archiveSampleCount": 6,
-        "rank": 54
+        "rank": 52
       },
       {
         "pattern": [
@@ -1152,7 +1158,7 @@
         "score": -3.4231,
         "status": "누적 관찰",
         "archiveSampleCount": 26,
-        "rank": 55
+        "rank": 53
       },
       {
         "pattern": [
@@ -1168,7 +1174,7 @@
         "score": -3.4863,
         "status": "누적 관찰",
         "archiveSampleCount": 27,
-        "rank": 56
+        "rank": 54
       },
       {
         "pattern": [
@@ -1185,7 +1191,24 @@
         "score": -3.5679,
         "status": "초기 관찰",
         "archiveSampleCount": 3,
-        "rank": 57
+        "rank": 55
+      },
+      {
+        "pattern": [
+          "가치성장:무감점",
+          "가치성장:판정 불가"
+        ],
+        "label": "가치성장 무감점 + 가치성장 판정 불가",
+        "horizon": 20,
+        "sampleCount": 6,
+        "recommendationDays": 4,
+        "meanReturnPct": -8.045,
+        "medianReturnPct": -9.76,
+        "winRatePct": 50.0,
+        "score": -3.66,
+        "status": "초기 관찰",
+        "archiveSampleCount": 0,
+        "rank": 56
       },
       {
         "pattern": [
@@ -1202,7 +1225,7 @@
         "score": -3.916,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 58
+        "rank": 57
       },
       {
         "pattern": [
@@ -1219,7 +1242,7 @@
         "score": -3.916,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 59
+        "rank": 58
       },
       {
         "pattern": [
@@ -1237,7 +1260,7 @@
         "score": -3.9296,
         "status": "누적 관찰",
         "archiveSampleCount": 10,
-        "rank": 60
+        "rank": 59
       },
       {
         "pattern": [
@@ -1254,7 +1277,7 @@
         "score": -3.9296,
         "status": "누적 관찰",
         "archiveSampleCount": 10,
-        "rank": 61
+        "rank": 60
       },
       {
         "pattern": [
@@ -1271,7 +1294,7 @@
         "score": -4.0152,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 62
+        "rank": 61
       },
       {
         "pattern": [
@@ -1289,7 +1312,7 @@
         "score": -4.089,
         "status": "누적 관찰",
         "archiveSampleCount": 11,
-        "rank": 63
+        "rank": 62
       },
       {
         "pattern": [
@@ -1306,7 +1329,7 @@
         "score": -4.089,
         "status": "누적 관찰",
         "archiveSampleCount": 11,
-        "rank": 64
+        "rank": 63
       },
       {
         "pattern": [
@@ -1323,7 +1346,7 @@
         "score": -4.1118,
         "status": "누적 관찰",
         "archiveSampleCount": 22,
-        "rank": 65
+        "rank": 64
       },
       {
         "pattern": [
@@ -1340,7 +1363,7 @@
         "score": -4.1734,
         "status": "누적 관찰",
         "archiveSampleCount": 18,
-        "rank": 66
+        "rank": 65
       },
       {
         "pattern": [
@@ -1357,7 +1380,7 @@
         "score": -4.4761,
         "status": "누적 관찰",
         "archiveSampleCount": 12,
-        "rank": 67
+        "rank": 66
       },
       {
         "pattern": [
@@ -1374,7 +1397,7 @@
         "score": -4.5669,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 68
+        "rank": 67
       },
       {
         "pattern": [
@@ -1390,7 +1413,7 @@
         "score": -4.586,
         "status": "누적 관찰",
         "archiveSampleCount": 68,
-        "rank": 69
+        "rank": 68
       },
       {
         "pattern": [
@@ -1407,7 +1430,7 @@
         "score": -4.6097,
         "status": "누적 관찰",
         "archiveSampleCount": 7,
-        "rank": 70
+        "rank": 69
       },
       {
         "pattern": [
@@ -1425,7 +1448,7 @@
         "score": -4.6502,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 71
+        "rank": 70
       },
       {
         "pattern": [
@@ -1442,7 +1465,7 @@
         "score": -4.6502,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 72
+        "rank": 71
       },
       {
         "pattern": [
@@ -1460,7 +1483,7 @@
         "score": -4.6519,
         "status": "누적 관찰",
         "archiveSampleCount": 7,
-        "rank": 73
+        "rank": 72
       },
       {
         "pattern": [
@@ -1477,7 +1500,7 @@
         "score": -4.765,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 74
+        "rank": 73
       },
       {
         "pattern": [
@@ -1494,7 +1517,7 @@
         "score": -4.765,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 75
+        "rank": 74
       },
       {
         "pattern": [
@@ -1511,7 +1534,7 @@
         "score": -4.91,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 76
+        "rank": 75
       },
       {
         "pattern": [
@@ -1529,7 +1552,7 @@
         "score": -4.927,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 77
+        "rank": 76
       },
       {
         "pattern": [
@@ -1547,7 +1570,7 @@
         "score": -4.927,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 78
+        "rank": 77
       },
       {
         "pattern": [
@@ -1563,7 +1586,7 @@
         "score": -5.2163,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 79
+        "rank": 78
       },
       {
         "pattern": [
@@ -1579,7 +1602,7 @@
         "score": -5.5418,
         "status": "누적 관찰",
         "archiveSampleCount": 23,
-        "rank": 80
+        "rank": 79
       },
       {
         "pattern": [
@@ -1596,7 +1619,7 @@
         "score": -5.5418,
         "status": "누적 관찰",
         "archiveSampleCount": 23,
-        "rank": 81
+        "rank": 80
       },
       {
         "pattern": [
@@ -1611,6 +1634,23 @@
         "medianReturnPct": -24.037,
         "winRatePct": 0.0,
         "score": -5.547,
+        "status": "초기 관찰",
+        "archiveSampleCount": 0,
+        "rank": 81
+      },
+      {
+        "pattern": [
+          "가치성장:위험감점",
+          "가치성장:판정 불가"
+        ],
+        "label": "가치성장 위험감점 + 가치성장 판정 불가",
+        "horizon": 20,
+        "sampleCount": 6,
+        "recommendationDays": 4,
+        "meanReturnPct": -15.461,
+        "medianReturnPct": -14.838,
+        "winRatePct": 16.67,
+        "score": -5.5642,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
         "rank": 82
@@ -2105,6 +2145,22 @@
       },
       {
         "pattern": [
+          "가치성장:판정 불가"
+        ],
+        "label": "가치성장 판정 불가",
+        "horizon": 20,
+        "sampleCount": 12,
+        "recommendationDays": 7,
+        "meanReturnPct": -11.753,
+        "medianReturnPct": -14.838,
+        "winRatePct": 33.33,
+        "score": -8.0934,
+        "status": "누적 관찰",
+        "archiveSampleCount": 0,
+        "rank": 112
+      },
+      {
+        "pattern": [
           "가치성장",
           "성장:미반영 가능"
         ],
@@ -2118,7 +2174,7 @@
         "score": -8.2286,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 112
+        "rank": 113
       },
       {
         "pattern": [
@@ -2135,7 +2191,7 @@
         "score": -8.2286,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 113
+        "rank": 114
       },
       {
         "pattern": [
@@ -2152,7 +2208,7 @@
         "score": -8.2286,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 114
+        "rank": 115
       },
       {
         "pattern": [
@@ -2169,7 +2225,7 @@
         "score": -8.3192,
         "status": "누적 관찰",
         "archiveSampleCount": 0,
-        "rank": 115
+        "rank": 116
       },
       {
         "pattern": [
@@ -2186,7 +2242,7 @@
         "score": -8.472,
         "status": "누적 관찰",
         "archiveSampleCount": 0,
-        "rank": 116
+        "rank": 117
       },
       {
         "pattern": [
@@ -2203,7 +2259,7 @@
         "score": -8.4987,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 117
+        "rank": 118
       },
       {
         "pattern": [
@@ -2220,7 +2276,7 @@
         "score": -8.6556,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 118
+        "rank": 119
       },
       {
         "pattern": [
@@ -2237,7 +2293,7 @@
         "score": -8.6556,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 119
+        "rank": 120
       },
       {
         "pattern": [
@@ -2253,7 +2309,7 @@
         "score": -8.7698,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 120
+        "rank": 121
       },
       {
         "pattern": [
@@ -2270,7 +2326,7 @@
         "score": -8.7913,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 121
+        "rank": 122
       },
       {
         "pattern": [
@@ -2287,7 +2343,7 @@
         "score": -8.8819,
         "status": "초기 관찰",
         "archiveSampleCount": 0,
-        "rank": 122
+        "rank": 123
       },
       {
         "pattern": [
@@ -2303,7 +2359,7 @@
         "score": -8.9025,
         "status": "누적 관찰",
         "archiveSampleCount": 0,
-        "rank": 123
+        "rank": 124
       },
       {
         "pattern": [
@@ -2319,7 +2375,7 @@
         "score": -9.6155,
         "status": "누적 관찰",
         "archiveSampleCount": 0,
-        "rank": 124
+        "rank": 125
       },
       {
         "pattern": [
@@ -2327,15 +2383,15 @@
         ],
         "label": "가치성장 위험감점",
         "horizon": 20,
-        "sampleCount": 36,
-        "recommendationDays": 6,
-        "meanReturnPct": -14.181,
+        "sampleCount": 40,
+        "recommendationDays": 8,
+        "meanReturnPct": -13.598,
         "medianReturnPct": -12.632,
-        "winRatePct": 13.89,
-        "score": -9.8861,
+        "winRatePct": 15.0,
+        "score": -10.1058,
         "status": "누적 관찰",
         "archiveSampleCount": 0,
-        "rank": 125
+        "rank": 126
       },
       {
         "pattern": [
@@ -2351,22 +2407,6 @@
         "winRatePct": 0.0,
         "score": -11.915,
         "status": "초기 관찰",
-        "archiveSampleCount": 0,
-        "rank": 126
-      },
-      {
-        "pattern": [
-          "가치성장:무감점"
-        ],
-        "label": "가치성장 무감점",
-        "horizon": 20,
-        "sampleCount": 11,
-        "recommendationDays": 4,
-        "meanReturnPct": -20.187,
-        "medianReturnPct": -22.75,
-        "winRatePct": 18.18,
-        "score": -11.9165,
-        "status": "누적 관찰",
         "archiveSampleCount": 0,
         "rank": 127
       },
@@ -2388,19 +2428,35 @@
       },
       {
         "pattern": [
+          "가치성장:무감점"
+        ],
+        "label": "가치성장 무감점",
+        "horizon": 20,
+        "sampleCount": 14,
+        "recommendationDays": 6,
+        "meanReturnPct": -18.559,
+        "medianReturnPct": -22.448,
+        "winRatePct": 21.43,
+        "score": -13.0948,
+        "status": "누적 관찰",
+        "archiveSampleCount": 0,
+        "rank": 129
+      },
+      {
+        "pattern": [
           "가치성장"
         ],
         "label": "가치성장",
         "horizon": 20,
-        "sampleCount": 47,
-        "recommendationDays": 7,
-        "meanReturnPct": -15.587,
-        "medianReturnPct": -17.204,
-        "winRatePct": 14.89,
-        "score": -14.1855,
+        "sampleCount": 54,
+        "recommendationDays": 10,
+        "meanReturnPct": -14.884,
+        "medianReturnPct": -17.546,
+        "winRatePct": 16.67,
+        "score": -14.8044,
         "status": "누적 관찰",
         "archiveSampleCount": 0,
-        "rank": 129
+        "rank": 130
       }
     ],
     "status": "과거 성과 기반 초기 순위",
@@ -2408,21 +2464,19 @@
   },
   "notice": "가치성장 상위 종목 중 ②확산·③주도 추세확인 섹터에 속하고 최근 5일 10% 이하·20일선 이격 -3~+7%·20일선 상승 조건을 모두 통과한 종목만 표시 · 동일 기간 완료 성과만 사용 · 현재 추천 가격일 이전 결과만 반영 · 종목 중복 가중 방지 · 소표본 중앙값 축소 · 과거 규칙·저장본 포함, 별도 미래 검증 전 · 상승확률/예상수익률 아님",
   "refreshState": {
-    "generatedAt": "2026-11-13T16:30:43+09:00",
-    "snapshotId": "7406505f81e59b042c90608451ed9232bf2d9b1c81c0543c5b7fe2e480a792d0",
-    "sourceCutoff": "2026-11-13",
+    "generatedAt": "2026-12-04T16:03:07+09:00",
+    "snapshotId": "520e9ac07ca56215242aef34dda3cab214cf466ac9132e800c501b37a0c6c469",
+    "sourceCutoff": "2026-12-04",
     "mode": "저장자료 재계산",
-    "engineVersion": "3ec9d7857c3977a5",
-    "runId": "fc3b4211d1a45f81abc70874",
-    "evidenceSnapshotId": "e9b80ce60beda51c825bbf8c1af84dd8746662c425380d2c16e98765dabc39b2",
+    "engineVersion": "4714bff95f83c6bf",
+    "runId": "de8d5f109ba2431d672f5926",
+    "evidenceSnapshotId": "cb1d8a382f0b9c5722e82ae88f8a0a24cb5fa1409fe62454e97f362473eff01a",
     "status": "계산완료"
   },
-  "runId": "fc3b4211d1a45f81abc70874",
+  "runId": "de8d5f109ba2431d672f5926",
   "recommendationHistoryPolicy": {
     "version": "recommendation-history-1.0",
     "gapCalendarDays": 7,
     "basis": "검증 후 공개된 프로젝트별 추천일; 순위 변동 미사용"
-  },
-  "lastPublicationCheckedAt": "2026-11-13T16:38:01+09:00",
-  "observedPublishedAt": "2026-11-13T16:38:01+09:00"
+  }
 }
