@@ -244,6 +244,51 @@ class MarketRefreshTest(unittest.TestCase):
         self.assertEqual(repaired["adjusted_close"].tolist(), [500, 550])
         self.assertEqual(set(repaired["adjusted_basis"]), {"KIS adjusted"})
 
+    def test_kis_full_history_recovery_pages_beyond_endpoint_limit(self):
+        ticker = "000300"
+        old_dates = pd.to_datetime(["2026-01-02", "2026-06-01"])
+        self.loader._history = pd.DataFrame([
+            {"date": day, "ticker": ticker, "name": "DH오토웨어", "market": "KOSPI",
+             "sector": "자동차부품", "open": 1000, "high": 1100, "low": 900,
+             "close": 1000, "adjusted_close": 500, "volume": 10, "value": 10000}
+            for day in old_dates
+        ])
+        listing = pd.DataFrame([{
+            "ticker": ticker, "name": "DH오토웨어", "market": "KOSPI", "sector": "자동차부품",
+        }])
+
+        class Client:
+            def __init__(self):
+                self.calls = []
+
+            def authenticate(self):
+                return None
+
+            def fetch_daily_prices(self, _ticker, _start, end, adjusted=True):
+                self.calls.append((end, adjusted))
+                recent = pd.Timestamp(end) >= pd.Timestamp("2026-06-01")
+                day = old_dates[1] if recent else old_dates[0]
+                close = "550" if adjusted and recent else "500" if adjusted else "1100" if recent else "1000"
+                return {"rt_cd": "0", "output2": [{
+                    "stck_bsop_date": day.strftime("%Y%m%d"), "stck_clpr": close,
+                    "stck_oprc": close, "stck_hgpr": close, "stck_lwpr": close,
+                    "acml_vol": "10", "acml_tr_pbmn": str(int(close) * 10),
+                }]}
+
+        info = {"expectedCompletedSession": "2026-06-01"}
+        client = Client()
+        with patch("rotation_screener.KisConsensusClient.from_environment", return_value=client), \
+                patch("rotation_screener.completed_session_info", return_value=info), \
+                patch("rotation_screener.time.sleep"):
+            repaired, recovered = self.loader._repair_history_with_kis(
+                pd.DataFrame(), listing, {ticker}
+            )
+        self.assertEqual(recovered, {ticker})
+        self.assertEqual(len(client.calls), 4)
+        self.assertEqual(repaired["date"].tolist(), old_dates.tolist())
+        self.assertEqual(repaired["close"].tolist(), [1000, 1100])
+        self.assertEqual(repaired["adjusted_close"].tolist(), [500, 550])
+
     def test_q3_cumulative_without_forecast_cannot_become_seasonal_estimate(self):
         prices, _ = attach_market_snapshot(generate_sample_market(), self.config)
         fundamentals = generate_sample_fundamentals(prices)

@@ -795,6 +795,32 @@ class MarketDataLoader:
             except ValueError:
                 return np.nan
 
+        def fetch_pages(ticker: str, start: str, end: str, adjusted: bool) -> dict:
+            """Collect the complete dated range from KIS's 100-row chart endpoint."""
+            start_day = pd.Timestamp(start).normalize()
+            cursor = pd.Timestamp(end).normalize()
+            rows_by_date: dict[str, dict] = {}
+            for _ in range(20):
+                payload = client.fetch_daily_prices(
+                    ticker, str(start_day.date()), str(cursor.date()), adjusted=adjusted,
+                )
+                if str(payload.get("rt_cd", "")) != "0":
+                    return payload
+                page = [row for row in payload.get("output2", []) if row.get("stck_bsop_date")]
+                if not page:
+                    break
+                rows_by_date.update({str(row["stck_bsop_date"]): row for row in page})
+                page_days = [pd.to_datetime(str(row["stck_bsop_date"]), format="%Y%m%d") for row in page]
+                earliest = min(page_days)
+                if earliest <= start_day:
+                    break
+                next_cursor = earliest - pd.Timedelta(days=1)
+                if next_cursor >= cursor:
+                    break
+                cursor = next_cursor
+                time.sleep(float(self.config.get("kis_price_pause_seconds", 0.12)))
+            return {"rt_cd": "0", "output2": list(rows_by_date.values())}
+
         for ticker in sorted(tickers):
             old = normalize_prices(self._history[self._history["ticker"].eq(ticker)])
             if old.empty or ticker not in identity.index:
@@ -802,9 +828,9 @@ class MarketDataLoader:
             start = pd.Timestamp(old["date"].min()).strftime("%Y-%m-%d")
             end = target.strftime("%Y-%m-%d")
             try:
-                raw_payload = client.fetch_daily_prices(ticker, start, end, adjusted=False)
+                raw_payload = fetch_pages(ticker, start, end, adjusted=False)
                 time.sleep(float(self.config.get("kis_price_pause_seconds", 0.06)))
-                adjusted_payload = client.fetch_daily_prices(ticker, start, end, adjusted=True)
+                adjusted_payload = fetch_pages(ticker, start, end, adjusted=True)
                 if str(raw_payload.get("rt_cd", "")) != "0" or str(adjusted_payload.get("rt_cd", "")) != "0":
                     continue
                 raw_by_date = {
