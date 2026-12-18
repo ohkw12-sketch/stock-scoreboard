@@ -654,6 +654,49 @@ class MarketDataLoader:
         self.config["_requested_universe"] = listing[["ticker", "name", "market", "sector"]].drop_duplicates("ticker").to_dict("records")
         self.universe_status = status
 
+    def _retain_listing_descriptions(self, listing: pd.DataFrame) -> pd.DataFrame:
+        """Keep dated descriptions only for the same ticker, company and market."""
+        current = listing.copy()
+        now = datetime.now(KST).isoformat(timespec="seconds")
+        current["DescriptionAsOf"] = now
+        current["DescriptionStatus"] = "live"
+        if not self.listing_cache_file.exists():
+            return current
+        previous = pd.read_csv(self.listing_cache_file, dtype={"Code": str})
+        keys = ["Code", "Name", "Market"]
+        if not set(keys).issubset(previous.columns):
+            return current
+        previous = previous.drop_duplicates(keys).set_index(keys)
+        prior_date = datetime.fromtimestamp(self.listing_cache_file.stat().st_mtime, KST).isoformat(timespec="seconds")
+        identities = pd.MultiIndex.from_frame(current[keys])
+        retained = pd.Series(False, index=current.index)
+        for column in ("Industry", "Products"):
+            if column not in current:
+                current[column] = ""
+            if column not in previous:
+                continue
+            missing = current[column].fillna("").astype(str).str.strip().eq("")
+            old = pd.Series(previous[column].reindex(identities).to_numpy(), index=current.index)
+            usable = old.fillna("").astype(str).str.strip().ne("")
+            restore = missing & usable
+            current.loc[restore, column] = old.loc[restore]
+            retained |= restore
+        old_dates = previous.get("DescriptionAsOf", pd.Series(prior_date, index=previous.index))
+        old_dates = pd.Series(old_dates.reindex(identities).to_numpy(), index=current.index).fillna(prior_date)
+        current.loc[retained, "DescriptionAsOf"] = old_dates.loc[retained]
+        current.loc[retained, "DescriptionStatus"] = "retained-prior-verified"
+        return current
+
+    def _record_listing_description_status(self, listing: pd.DataFrame) -> None:
+        retained = listing.get("DescriptionStatus", pd.Series("", index=listing.index)).eq("retained-prior-verified")
+        dates = listing.get("DescriptionAsOf", pd.Series("", index=listing.index))
+        self.refresh_plan["listingDescriptions"] = {
+            "status": "최신 설명 수집 실패·이전 검증값 유지" if retained.any() else "정상",
+            "retainedCount": int(retained.sum()),
+            "retainedAsOfDates": sorted(set(dates.loc[retained].dropna().astype(str))),
+            "policy": "최신 종목 목록을 사용하고 동일 코드·기업명·시장의 설명만 원래 검증일로 보존",
+        }
+
     def _correction_tickers(self, fresh: pd.DataFrame) -> set[str]:
         """Find changed historical scales before concatenating old and new prices."""
         if self._history is None or self._history.empty:
@@ -1007,6 +1050,7 @@ class MarketDataLoader:
                 )
                 if listing.empty or not {"Code", "Name", "Market"}.issubset(listing.columns):
                     raise RuntimeError("KRX listing is empty or has invalid schema")
+                listing = self._retain_listing_descriptions(listing)
                 listing.to_csv(self.listing_cache_file, index=False, encoding="utf-8-sig")
                 listing_status = "live-FinanceDataReader"
             except Exception:
@@ -1014,6 +1058,7 @@ class MarketDataLoader:
                     raise
                 listing = pd.read_csv(self.listing_cache_file, dtype={"Code": str})
                 listing_status = "stale-fallback-universe-unverified"
+        self._record_listing_description_status(listing)
         listing = listing.rename(columns={
             "Code": "ticker", "Symbol": "ticker", "Name": "name", "Market": "market",
         })

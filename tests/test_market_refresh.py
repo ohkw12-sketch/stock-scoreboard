@@ -87,6 +87,30 @@ class MarketRefreshTest(unittest.TestCase):
         self.loader._save_cache(broken)
         self.assertEqual(previous, self.loader.cache_file.read_bytes())
 
+    def test_blank_listing_descriptions_keep_dated_matching_identity_only(self):
+        previous = pd.DataFrame([
+            {"Code": "000001", "Name": "검증기업", "Market": "KOSPI", "Industry": "기계 제조업",
+             "Products": "산업기계", "DescriptionAsOf": "2026-12-08T12:36:51+09:00"},
+            {"Code": "000002", "Name": "이전기업", "Market": "KOSDAQ", "Industry": "화학 제조업",
+             "Products": "화학제품", "DescriptionAsOf": "2026-12-08T12:36:51+09:00"},
+        ])
+        previous.to_csv(self.loader.listing_cache_file, index=False)
+        current = pd.DataFrame([
+            {"Code": "000001", "Name": "검증기업", "Market": "KOSPI", "Industry": None, "Products": ""},
+            {"Code": "000002", "Name": "다른기업", "Market": "KOSDAQ", "Industry": None, "Products": ""},
+            {"Code": "000003", "Name": "신규기업", "Market": "KOSPI", "Industry": "전자 제조업", "Products": "센서"},
+        ])
+        merged = self.loader._retain_listing_descriptions(current)
+        self.assertEqual(merged.loc[0, "Industry"], "기계 제조업")
+        self.assertEqual(merged.loc[0, "Products"], "산업기계")
+        self.assertEqual(merged.loc[0, "DescriptionAsOf"], "2026-12-08T12:36:51+09:00")
+        self.assertTrue(pd.isna(merged.loc[1, "Industry"]))
+        self.assertEqual(merged.loc[2, "Industry"], "전자 제조업")
+        self.loader._record_listing_description_status(merged)
+        status = self.loader.refresh_plan["listingDescriptions"]
+        self.assertEqual(status["retainedCount"], 1)
+        self.assertEqual(status["retainedAsOfDates"], ["2026-12-08T12:36:51+09:00"])
+
     def test_calendar_failure_is_explicit(self):
         with patch.dict(sys.modules, {"exchange_calendars": None}):
             result = completed_session_info(datetime.fromisoformat("2026-09-07T12:00:00+09:00"))

@@ -174,6 +174,29 @@ def attach_forecast_status(report, status):
     fundamentals['consensusAsOfDate'] = base.get('asOfDate')
 
 
+def attach_value_source_status(board, report):
+    """Expose retained-source dates without changing scores or price cutoffs."""
+    section = board['p2']
+    notes = []
+    description_status = report.get('refreshPlan', {}).get('listingDescriptions', {})
+    if description_status:
+        section.setdefault('dataStatus', {})['listingDescriptions'] = description_status
+        if description_status.get('retainedCount'):
+            dates = ', '.join(sorted({value[:10] for value in description_status.get('retainedAsOfDates', [])}))
+            notes.append(f'업종·제품 설명의 최신 조회가 실패하여 {dates} 검증값을 원래 날짜로 유지했습니다.')
+    consensus = report.get('fundamentals', {}).get('consensus', {})
+    if consensus.get('attempted', 0) and not consensus.get('collected', 0) and consensus.get('cachedCoverage', 0):
+        as_of = consensus.get('asOfDate')
+        section.setdefault('dataStatus', {})['consensusRefresh'] = {
+            'status': '최신값 미확보·이전 검증값 유지', 'asOfDate': as_of,
+            'attempted': consensus['attempted'], 'collected': 0,
+        }
+        notes.append(f'컨센서스 최신값은 추가 확보하지 못해 {as_of} 검증치를 유지했습니다.')
+    for note in notes:
+        if note not in section.get('notice', ''):
+            section['notice'] = (section.get('notice', '') + ' ' + note).strip()
+
+
 def rebuild(args, config):
     out = config['output_dir']
     out.mkdir(parents=True, exist_ok=True)
@@ -346,6 +369,7 @@ def rebuild(args, config):
     board, combined = attach_recommendation_history(
         board, combined, ledger, trading_sessions=list(pd.to_datetime(prices['date']).dt.date),
     )
+    attach_value_source_status(board, report)
     # Reuse this full run for the morning/afternoon issue stage.
     from issue_spread import refresh as refresh_issues
     refresh_issues(board=board, slot=getattr(args, 'issue_slot', None) or ('08:00' if datetime.now(KST).hour < 12 else '15:00'))

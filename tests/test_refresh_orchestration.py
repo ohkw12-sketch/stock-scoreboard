@@ -109,6 +109,24 @@ class SectionIsolationTests(unittest.TestCase):
         self.assertEqual(states["p2"]["status"], "실패·이전유지")
         self.assertEqual(result["rows"], self.previous["p2"]["rows"])
 
+    def test_retained_sources_are_dated_without_changing_results(self):
+        board = copy.deepcopy(self.previous)
+        board['p2'].update(sourceDate='2026-12-18', notice='기존 안내')
+        before = copy.deepcopy(board)
+        report = {'fundamentals': {'consensus': {
+            'attempted': 251, 'collected': 0, 'cachedCoverage': 143, 'asOfDate': '2026-12-03',
+        }}, 'refreshPlan': {'listingDescriptions': {
+            'retainedCount': 2, 'retainedAsOfDates': ['2026-12-08T12:36:51+09:00'],
+        }}}
+        refresh_all.attach_value_source_status(board, report)
+        refresh_all.attach_value_source_status(board, report)
+        self.assertEqual(board['p2']['rows'], before['p2']['rows'])
+        self.assertEqual(board['p2']['sourceDate'], '2026-12-18')
+        self.assertEqual(board['p1'], before['p1'])
+        self.assertEqual(board['p2']['notice'].count('2026-12-03'), 1)
+        self.assertEqual(board['p2']['notice'].count('2026-12-08'), 1)
+        self.assertEqual(board['p2']['dataStatus']['consensusRefresh']['collected'], 0)
+
 
 class PublicationVerificationTests(unittest.TestCase):
     def setUp(self):
