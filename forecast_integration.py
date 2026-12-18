@@ -198,11 +198,61 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
     for key, point in official.items():
         annual[key] = _overlay(annual.get(key), point)
 
+    # Keep annual and individual-quarter provenance for the rolling 12 months.
+    # This includes the previous calendar year during the reporting-year rollover.
+    rolling_points = {}
+    for raw in forecast_rows or []:
+        period = str(raw.get('period') or '')
+        if (not re.fullmatch(r'20\d{2}(?:FY|Q[1-4])', period)
+                or raw.get('status') not in USABLE_STATUSES):
+            continue
+        point = _forecast_point(raw)
+        if not date.min < _date_value(point.get('date')) <= today:
+            continue
+        ticker = str(raw.get('ticker') or '').zfill(6)
+        key = (ticker, period)
+        if key not in rolling_points or _date_value(point['date']) >= _date_value(rolling_points[key]['date']):
+            rolling_points[key] = dict(point, period=period, verified_at=point.get('verified_at') or fetched_at)
+    for raw in fundamentals.to_dict('records'):
+        ticker = str(raw.get('ticker') or '').zfill(6)
+        for year in (current_year - 1, current_year, next_year):
+            point = {
+                'sales': _number(raw.get(f'consensus_sales_{year}')),
+                'op': _number(raw.get(f'consensus_op_{year}')),
+                'date': raw.get(f'forecast_date_{year}') or raw.get('consensus_as_of'),
+                'url': raw.get(f'forecast_source_url_{year}') or raw.get('consensus_source_url'),
+                'source': raw.get(f'forecast_source_{year}') or raw.get('consensus_source') or 'KIS',
+                'verified_at': raw.get(f'forecast_verified_at_{year}') or raw.get('consensus_fetched_at'),
+                'period': f'{year}FY',
+            }
+            key = (ticker, point['period'])
+            if (point['sales'] is not None and point['op'] is not None
+                    and date.min < _date_value(point['date']) <= today
+                    and (key not in rolling_points or _date_value(point['date']) > _date_value(rolling_points[key]['date']))):
+                rolling_points[key] = point
+    for raw in guidance_rows or []:
+        period = str(raw.get('period') or '')
+        period = period + 'FY' if re.fullmatch(r'20\d{2}', period) else period
+        if (not re.fullmatch(r'20\d{2}(?:FY|Q[1-4])', period) or raw.get('basis') != 'consolidated'
+                or raw.get('active') is not True or raw.get('fetch_status') != '정상'):
+            continue
+        point = _guidance_point(raw)
+        if not date.min < _date_value(point.get('date')) <= today:
+            continue
+        key = (str(raw.get('ticker') or '').zfill(6), period)
+        rolling_points[key] = dict(_overlay(rolling_points.get(key), point), period=period)
+    by_ticker = {}
+    for (ticker, _period), point in rolling_points.items():
+        by_ticker.setdefault(ticker, []).append(point)
+
     frame = fundamentals.copy()
     if frame.empty or "ticker" not in frame:
         return frame, {"status": "자료없음", "integratedTickers": 0,
                        "problem": "확정 실적 기본 프레임 없음"}
     frame["ticker"] = frame["ticker"].astype(str).str.zfill(6)
+    frame['forecast_periods'] = frame['ticker'].map(
+        lambda ticker: json.dumps(by_ticker.get(ticker, []), ensure_ascii=False, default=str))
+    frame['forecast_basis_as_of'] = today.isoformat()
     # Preserve KIS revision observations for the rotation engine.  The report
     # consensus replaces forecast levels only and has no revision time series.
     for target, source in {
@@ -323,6 +373,10 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
         if used_consensus:
             consensus_used.append(ticker)
 
+    for ticker, points in by_ticker.items():
+        point_checks = [p['verified_at'] for p in points if p.get('verified_at')]
+        if point_checks:
+            verified[ticker] = max(point_checks)
     dates = [point.get("date") for point in annual.values() if point.get("date")]
     return frame, {
         "status": "정상", "source": "증권사 리포트·FnGuide 공개 집계 + 회사 공식 가이던스",
@@ -333,7 +387,8 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
         "totalConsensusCoverage": int(frame.loc[frame['consensus_as_of'].notna(), 'ticker'].nunique()),
         "rejectedDisagreementPoints": len(rejected),
         "rejected": rejected,
-        "freshTickers": sorted(set(integrated)), "verifiedAtByTicker": verified,
+        "freshTickers": sorted(verified), "verifiedAtByTicker": verified,
+        'rollingForecastTickerCount': len(by_ticker),
         "policy": "같은 종목·기간·항목에서 최신 컨센서스와 회사 공식 가이던스 중 발표일이 더 최신인 값을 사용; 같은 날이면 가이던스 우선; 날짜·증권사 수 점수·가중치 없음",
     }
 

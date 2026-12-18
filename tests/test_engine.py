@@ -264,7 +264,7 @@ class RotationEngineTest(unittest.TestCase):
         accepted = next(row for row in board["rows"] if row["name"] == "예상마진통과")
         self.assertEqual(accepted["averageQuarterlyOperatingMarginPct"], 17.5)
         rejected = next(row for row in board["_eligibility"] if row["name"] == "이익률미달")
-        self.assertEqual(rejected["reason"], "당해연도 예상 영업이익률 15% 미만")
+        self.assertEqual(rejected["reason"], "향후 4분기 예상 영업이익률 15% 미만")
 
     def test_value_engine_uses_current_and_next_year_without_prior_year_levels(self):
         frame = pd.DataFrame([
@@ -325,7 +325,7 @@ class RotationEngineTest(unittest.TestCase):
         self.assertNotIn("미래T", rows)
         self.assertEqual(rows["미래A"]["fundamentalYear"], 2026)
         self.assertEqual(rows["미래A"]["priorYearRole"], "미사용")
-        self.assertIn("전년도 절대 실적은 가치평가에서 제외", board["method"])
+        self.assertIn("최근 실제 4분기는 성장 비교 분모로만 사용", board["method"])
 
     def test_current_value_rank_uses_discount_to_each_sector_median(self):
         def fundamental(ticker, name, sector):

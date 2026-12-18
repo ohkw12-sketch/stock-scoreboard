@@ -1767,14 +1767,16 @@ def _build_current_value_board(data: pd.DataFrame, config: dict, status: dict) -
             return None
 
     def make_row(item, *, absolute=False):
+        period_label = getattr(item, 'value_fundamental_period', None)
+        period_label = period_label if isinstance(period_label, str) and period_label else f'{int(item.value_fundamental_year)}E'
         if absolute:
             normalized_result = (
-                f"{int(item.value_fundamental_year)}E 절대 P/OP {item.normalized_pop:.1f}배"
+                f"{period_label} 절대 P/OP {item.normalized_pop:.1f}배"
             )
         else:
             premium_label = "할인" if item.normalized_premium_pct < 0 else "프리미엄"
             normalized_result = (
-                f"{int(item.value_fundamental_year)}E 가치 {int(item.normalized_value_rank)}위"
+                f"{period_label} 가치 {int(item.normalized_value_rank)}위"
                 f"({abs(item.normalized_premium_pct):.1f}% {premium_label})"
             )
         return {
@@ -1803,6 +1805,9 @@ def _build_current_value_board(data: pd.DataFrame, config: dict, status: dict) -
             "fundamentalSourceUrl": item.value_fundamental_source_url
             if pd.notna(item.value_fundamental_source_url) else None,
             "fundamentalYear": int(item.value_fundamental_year),
+            'fundamentalPeriod': getattr(item, 'value_fundamental_period', None),
+            'forecastMethod': getattr(item, 'value_fundamental_forecast_method', None),
+            'forecastMode': getattr(item, 'value_fundamental_forecast_mode', None),
             "seasonalityFallback": bool(item.value_fundamental_seasonality_used),
             "priorYearRole": item.value_fundamental_prior_year_role,
             "normalizedResult": normalized_result,
@@ -1829,10 +1834,10 @@ def _build_current_value_board(data: pd.DataFrame, config: dict, status: dict) -
         "reason": "가치 조건 통과" if item.ticker in score_map else (
             "가격·시가총액 없음" if not np.isfinite(item.market_cap) else
             "건설·바이오/제약 제외 업종" if item.public_sector_excluded else
-            "당해연도 전망 또는 계절성 추정 불가" if not item.normalized_complete else
-            f"당해연도 분기평균 매출액 {minimum_average_quarterly_sales / 100_000_000:,.0f}억원 미만"
+            "향후 4분기 전망 불충분" if not item.normalized_complete else
+            f"향후 4분기 분기평균 매출액 {minimum_average_quarterly_sales / 100_000_000:,.0f}억원 미만"
             if item.average_quarterly_sales < minimum_average_quarterly_sales else
-            f"당해연도 예상 영업이익률 {minimum_average_quarterly_op_margin:g}% 미만"
+            f"향후 4분기 예상 영업이익률 {minimum_average_quarterly_op_margin:g}% 미만"
             if item.average_quarterly_op_margin_pct < minimum_average_quarterly_op_margin else
             "당해연도 예상 영업이익 양수 아님/없음" if not np.isfinite(item.normalized_op) or item.normalized_op <= 0 else
             "비교 가능한 섹터 종목 부족" if not np.isfinite(item.sector_normalized_pop) else
@@ -1848,15 +1853,14 @@ def _build_current_value_board(data: pd.DataFrame, config: dict, status: dict) -
     fundamental_year = int(data["value_fundamental_year"].dropna().iloc[0])
     return {
         "status": (
-            f"{fundamental_year}년 분기평균 매출 {sales_floor_eok:,.0f}억원 이상 · "
+            f"향후 4분기 분기평균 매출 {sales_floor_eok:,.0f}억원 이상 · "
             f"예상 영업이익률 {minimum_average_quarterly_op_margin:g}% 이상 · "
             f"미래가치 후보 {candidate_count}개 중 상위 {len(rows)}개{price_basis_text}"
         ),
         "method": (
-            f"{fundamental_year}년 최신 컨센서스·회사 가이던스를 우선 사용하고, 둘 다 없으면 "
-            f"{fundamental_year}년 1·2분기 실제치에 전년도 계절성 비율만 적용해 3·4분기 추정 · "
-            "전년도 절대 실적은 가치평가에서 제외 · 절대 저평가 35% + 섹터 상대 저평가 35% + "
-            "당해연도 상반기 이익품질 30% · 컨센서스 부재 감점 없음"
+            "최신 확정분기 다음 4분기 전망으로 기간을 이동하며 분기 전망 합산 또는 연간 전망 기간가중 추정을 구분 · "
+            "최근 실제 4분기는 성장 비교 분모로만 사용 · 절대 저평가 35% + 섹터 상대 저평가 35% + "
+            "최신 연속분기 이익품질 30% · 선조건·점수 비중 유지"
         ),
         "rows": rows,
         "_allRows": all_rows, "_absoluteRows": absolute_rows, "_eligibility": eligibility,
@@ -1864,7 +1868,7 @@ def _build_current_value_board(data: pd.DataFrame, config: dict, status: dict) -
         "events": [{
             "name": "가치 엔진", "date": datetime.now(KST).strftime("%Y-%m-%d"),
             "event": (
-                f"{fundamental_year}년 전망 기준 분기평균 매출 {sales_floor_eok:,.0f}억원·영업이익률 "
+                f"향후 4분기 전망 기준 분기평균 매출 {sales_floor_eok:,.0f}억원·영업이익률 "
                 f"{minimum_average_quarterly_op_margin:g}% 선조건을 통과한 기업만 가치평가"
             ),
             "tone": "정보", "impact": "공식 가이던스·컨센서스 우선, 미제공 종목은 상반기 실제와 계절성으로 평가",

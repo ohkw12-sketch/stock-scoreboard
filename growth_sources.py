@@ -397,7 +397,10 @@ def consensus_evidence(fundamentals, status, now=None):
     now = now or datetime.now(KST)
     events = []
     for row in fundamentals.to_dict('records'):
+        rolling = row.get('value_fundamental_basis') == 'rolling_four_quarters'
         raw_value = row.get('consensus_as_of')
+        if rolling:
+            raw_value = row.get('value_fundamental_source_date')
         raw_date = str(raw_value) if pd.notna(raw_value) else ''
         precision = row.get('consensus_as_of_precision', row.get('as_of_precision'))
         # Month-only provider dates are useful financial metadata, but they do
@@ -416,22 +419,38 @@ def consensus_evidence(fundamentals, status, now=None):
         # Presence of raw amounts and provider date guards against synthetic fields.
         prior_sales, forward_sales = number(row.get('consensus_prior_sales')), number(row.get('consensus_forward_sales'))
         forward_op = number(row.get('consensus_forward_op'))
+        if rolling:
+            sales = number(row.get('value_fundamental_next_sales_growth_pct'))
+            op = number(row.get('value_fundamental_next_op_growth_pct'))
+            prior_sales = number(row.get('value_fundamental_ttm_sales'))
+            forward_sales = number(row.get('value_fundamental_sales'))
+            forward_op = number(row.get('value_fundamental_op'))
+            period = str(row.get('value_fundamental_period') or '')
+            try:
+                future = str(pd.Period(period.split('~')[-1], freq='Q').end_time.date())
+            except ValueError:
+                future = None
         if not published or not future or not prior_sales or prior_sales<=0 or forward_sales is None or forward_op is None:
             continue
         if published > str(now.date()) or future < str(now.date()) or sales is None:
             continue
-        turnaround = bool(row.get('consensus_op_turnaround'))
+        turnaround = bool(row.get('value_fundamental_op_turnaround') if rolling else row.get('consensus_op_turnaround'))
         polarity = ('positive' if sales>=10 and forward_op>0 and ((op is not None and op>=10) or turnaround)
                     else 'negative' if sales<0 else 'neutral')
         if polarity=='neutral':
             continue
         verified_raw = status.get('verifiedAtByTicker', {}).get(row['ticker'])
+        if rolling:
+            verified_raw = row.get('value_fundamental_verified_at')
         verified = pd.to_datetime(verified_raw, errors='coerce', utc=True)
         verification_valid = pd.notna(verified) and verified <= pd.Timestamp(now).tz_convert('UTC')
         verified_at = verified_raw if verification_valid else None
         guidance_used = bool(row.get('guidance_used'))
         provider = row.get('consensus_source') or 'KIS 종목추정실적'
         source_url = row.get('consensus_source_url') or 'https://apiportal.koreainvestment.com/apiservice'
+        if rolling:
+            provider = row.get('value_fundamental_source') or provider
+            source_url = row.get('value_fundamental_source_url') or source_url
         kind = '가이던스·컨센서스' if guidance_used else '컨센서스'
         source_type = '공식가이던스+컨센서스' if guidance_used else '컨센서스'
         events.append(dict(ticker=row['ticker'], eventId=fingerprint(row['ticker'],provider,period),
@@ -444,6 +463,8 @@ def consensus_evidence(fundamentals, status, now=None):
                            materiality=min(100,max(0,sales)*2),
                            salesGrowth=sales,opGrowth=op,opTurnaround=turnaround,
                            estimatePeriod=period,guidanceUsed=guidance_used,
+                           estimateMethod=row.get('value_fundamental_forecast_method') if rolling else None,
+                           growthBaselinePeriod=row.get('value_fundamental_baseline_period') if rolling else None,
                            guidanceUrl=row.get('guidance_source_url'),
                            estimateStatus=row.get('consensus_estimate_status'),
                            datePrecision='day', dateCaveat='공급자 일 단위 추정 기준일; 공급자 날짜·실제 수집확인 시각을 보존'))

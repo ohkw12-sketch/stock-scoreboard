@@ -756,7 +756,11 @@ def fundamental_profile(row):
     complete = bool(row.get('value_fundamental_complete'))
     source = row.get('value_fundamental_source')
     year = number(row.get('value_fundamental_year'))
-    growth_basis = (f"{int(year) + 1}E/{int(year)}E 매출" if forecast_growth is not None and year
+    rolling_period = row.get('value_fundamental_period')
+    baseline_period = row.get('value_fundamental_baseline_period')
+    growth_basis = (f"향후 4분기 {rolling_period} / 최근 4분기 {baseline_period} 매출"
+                    if rolling_period and forecast_growth is not None else
+                    f"{int(year) + 1}E/{int(year)}E 매출" if forecast_growth is not None and year
                     else f"{comparison_basis} 매출")
     def original_margin(quarter):
         revenue = number(row.get(f'value_fundamental_q{quarter}_sales'))
@@ -767,6 +771,10 @@ def fundamental_profile(row):
     return {'growthRate': round(growth, 1) if growth is not None else None,
             'growthBasis': growth_basis,
             'growthComparable': forecast_growth is not None,
+            'fundamentalPeriod': rolling_period,
+            'growthBaselinePeriod': baseline_period,
+            'forecastMethod': row.get('value_fundamental_forecast_method'),
+            'forecastMode': row.get('value_fundamental_forecast_mode'),
             'quarterlyGrowthRate': (
                 round(sequential_growth, 1) if sequential_growth is not None else None
             ),
@@ -776,7 +784,7 @@ def fundamental_profile(row):
             'latestReportedQuarter': latest_period,
             'reportedFinancialAsOf': date_text(row.get('value_fundamental_reported_as_of')),
             'forecastSourceDate': date_text(row.get('value_fundamental_source_date')),
-            'forecastVerifiedAt': date_text(row.get('consensus_fetched_at')),
+            'forecastVerifiedAt': date_text(row.get('value_fundamental_verified_at') or row.get('consensus_fetched_at')),
             'currentYearForecastDate': date_text(row.get(f'forecast_date_{int(year)}')) if year else None,
             'nextYearForecastDate': date_text(row.get(f'forecast_date_{int(year)+1}')) if year else None,
             'previousOperatingMarginPct': round(q1_margin, 1) if q1_margin is not None else None,
@@ -790,7 +798,7 @@ def fundamental_profile(row):
                 else '유지' if margin_change == 0 else '자료없음'
             ),
             'fundamentalScore': round(quality, 1) if quality is not None else None,
-            'fundamentalBasis': f'당해연도 예상 영업이익률·{comparison_basis} 실제 흑자; 재무건전성 종합점수 아님',
+            'fundamentalBasis': f'향후 1년 예상 영업이익률·{comparison_basis} 실제 흑자; 재무건전성 종합점수 아님',
             'quarterlySales': round(q2_sales, 0) if q2_sales is not None else None,
             'reportedFourQuarterComplete': complete,
             'futureFundamentalComplete': complete,
@@ -1072,6 +1080,8 @@ def evidence_contents(events, limit=3):
             elif number(event.get('opGrowth')) is not None:
                 facts.append(f"영업이익 {_pct(event['opGrowth'])}")
             prefix = '회사 공식 가이던스를 기준으로 외부 추정치는' if event.get('guidanceUsed') else '외부 추정치는'
+            if event.get('growthBaselinePeriod'):
+                prefix = f"{event.get('estimateMethod') or '향후 4분기 전망'} 기준으로 최근 4분기 {event['growthBaselinePeriod']} 대비"
             content = f"{prefix} {period}에 {'·'.join(facts) or '실적 성장'}을 예상합니다."
         elif kind in {'증설', '생산능력'}:
             content = (
@@ -1104,12 +1114,15 @@ def evidence_contents(events, limit=3):
 def financial_summary(profile, average_turnover):
     parts = []
     year = profile.get('fundamentalYear') or datetime.now(KST).year
+    basis = f"향후 4분기 {profile['fundamentalPeriod']}" if profile.get('fundamentalPeriod') else f'{year}E'
     if profile.get('priceAsOf'):
         parts.append(f"주가 {profile['priceAsOf']}")
     if profile.get('averageQuarterlySales') is not None:
-        parts.append(f"{year}E 분기평균 매출 {_eok(profile['averageQuarterlySales'])}")
+        parts.append(f"{basis} 분기평균 매출 {_eok(profile['averageQuarterlySales'])}")
     if profile.get('averageQuarterlyOperatingMarginPct') is not None:
-        parts.append(f"{year}E 영업이익률 {profile['averageQuarterlyOperatingMarginPct']:.1f}%")
+        parts.append(f"{basis} 영업이익률 {profile['averageQuarterlyOperatingMarginPct']:.1f}%")
+    if profile.get('forecastMethod'):
+        parts.append(profile['forecastMethod'])
     if profile.get('operatingMarginChangePp') is not None:
         parts.append(
             f"{profile['reportedQuarterComparisonBasis']} 영업이익률 {profile['previousOperatingMarginPct']:.1f}%→"
@@ -1442,14 +1455,14 @@ def build_growth_board(prices, fundamentals, events, source_status, now=None,
                                ),
                                signalStructure='예상실적·근거 → 실적·산업 선행검증 → 수급·주가 확인',
                                oldEvidenceUsed=sum(r['oldEvidenceCount'] for r in candidates)),
-            'methodVersion': 'growth-evidence-v5', 'updatedKST': now.strftime('%Y-%m-%d %H:%M'),
-            'notice': (f'{today.year}년 전망 분기평균 매출 {minimum_average_quarterly_sales / 100_000_000:,.0f}억원·'
+            'methodVersion': 'growth-evidence-v6', 'updatedKST': now.strftime('%Y-%m-%d %H:%M'),
+            'notice': (f'향후 4분기 전망의 분기평균 매출 {minimum_average_quarterly_sales / 100_000_000:,.0f}억원·'
                        f'예상 영업이익률 {minimum_average_quarterly_margin:g}%·'
                        f'20일 평균 거래대금 {minimum_average_turnover / 100_000_000:,.0f}억원 이상을 '
                        '선조건으로 적용해 통과한 모든 후보를 가치성장 결합에 사용합니다. '
-                       '컨센서스·가이던스가 없으면 최신 확정 분기까지의 실제치와 전년도 계절성 비율로 남은 분기를 추정하며, '
-                       '전년도 절대 실적은 점수에 사용하지 않습니다. '
-                       '예상실적·공시근거 60%, 당해연도 이익률 가속·공식 월별 산업지표·생산능력 변화 30%, '
+                       '분기 전망이 부족하면 필요한 연간 전망의 기간가중 추정을 표시하고, 필수 전망 자체가 없으면 제외합니다. '
+                       '최근 4분기 확정실적은 성장 비교 분모로만 사용합니다. '
+                       '예상실적·공시근거 60%, 최신 연속분기 이익률 가속·공식 월별 산업지표·생산능력 변화 30%, '
                        '외국인·기관 수급과 가격·거래량의 단일 시장확인 요인 5%, 재무안전 5%로 계산합니다. '
                        '새 보조자료가 없다는 이유만으로 감점하지 않으며 같은 사업사건의 기사·공시·시장반응은 '
                        '하나의 기대요인으로 묶습니다.'),

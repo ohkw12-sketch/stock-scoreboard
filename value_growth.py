@@ -10,7 +10,7 @@ from reported_financials import four_quarter_metrics
 
 
 KST = timezone(timedelta(hours=9))
-RULE_VERSION = "value-growth-split-5.0"
+RULE_VERSION = "value-growth-split-6.0"
 DISPLAY_LIMIT = 20
 
 
@@ -151,13 +151,14 @@ def _risk(fundamental: dict, price: dict, value_row: dict, growth_row: dict) -> 
     penalty = 0
 
     forward_op_growth = _number(fundamental.get("value_fundamental_next_op_growth_pct"))
+    profit_period = '향후 1년/최근 1년' if fundamental.get('value_fundamental_basis') == 'rolling_four_quarters' else '내년 예상'
     q2_decline = op[0] is not None and op[1] is not None and op[1] < op[0]
     if forward_op_growth is not None and forward_op_growth <= -20:
         penalty += 15
-        warnings.append("내년 예상 영업이익 20% 이상 감소 -15")
+        warnings.append(f"{profit_period} 영업이익 20% 이상 감소 -15")
     elif forward_op_growth is not None and forward_op_growth < 0:
         penalty += 7
-        warnings.append("내년 예상 영업이익 감소 -7")
+        warnings.append(f"{profit_period} 영업이익 감소 -7")
     elif forward_op_growth is None and q2_decline:
         penalty += 7
         warnings.append(f"{comparison} 영업이익 감소 -7")
@@ -254,7 +255,7 @@ def build_value_growth_board(value_board: dict, growth_board: dict, growth_audit
             "riskPenalty": risk_penalty,
             "riskWarnings": risk_warnings,
             "valueBasis": (
-                f"{value_row.get('fundamentalYear', '당해연도')}E 절대 P/OP "
+                f"{value_row.get('fundamentalPeriod') or str(value_row.get('fundamentalYear', '당해연도')) + 'E'} 절대 P/OP "
                 f"{value_row.get('normalizedPOP', '—')}배 · 섹터 가치비교 제외"
             ),
             "fundamentalSource": value_row.get("fundamentalSource"),
@@ -409,6 +410,8 @@ def build_value_growth_board(value_board: dict, growth_board: dict, growth_audit
         "sourceDate": source_date,
         "updatedKST": now.strftime("%Y-%m-%d %H:%M"),
         "notice": (
+            "매출 선조건·P/OP·성장률·이익위험을 최신 확정분기 다음의 4분기로 이동합니다. "
+            "성장률은 직전 4개 확정분기 대비이며, 분기 전망 부족 시 연간 전망의 기간가중 추정임을 표시합니다. "
             "시장관심표는 성장용 완화 선조건과 동일 기간 성장률만 사용합니다. 절대 저평가표는 "
             "엄격한 가치 선조건을 적용하며 계절성 추정만 사용하면 10점을 감점합니다."
         ),

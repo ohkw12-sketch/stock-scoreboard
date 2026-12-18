@@ -197,7 +197,8 @@ def attach_value_source_status(board, report):
                 'unavailableCount', 'failureCount', 'deferredCount', 'cachedCheckCount',
                 'reuseStatus', 'newRequestsThisRun', 'unavailableUniverseCount', 'failureUniverseCount', 'unsupportedCount')
         }
-        notes.append(f"컨센서스 당일 원문 {refresh.get('verifiedTodayTickerCount', refresh.get('verifiedTickerCount', 0))}종목 확인 · "
+        verified_day = str(refresh.get('generatedAt') or '')[:10] or '확인일 미상'
+        notes.append(f"컨센서스 {verified_day} 원문 {refresh.get('verifiedTodayTickerCount', refresh.get('verifiedTickerCount', 0))}종목 확인 · "
                      f"공급자 기준일 {refresh.get('sourceAsOfDate') or '추가확보 없음'} · "
                      f"미제공 {refresh.get('unavailableUniverseCount', refresh.get('unavailableCount', 0))}종목 · "
                      f"호출/판독실패 {refresh.get('failureUniverseCount', refresh.get('failureCount', 0))}종목 · "
@@ -262,13 +263,29 @@ def rebuild(args, config):
         config.get('guidance_file', 'test_output/guidance.json'),
     )
     fundamentals = attach_future_fundamentals(fundamentals)
+    rolling_audit = [{
+        'ticker': row['ticker'], 'name': row.get('name'),
+        'status': '정상' if row.get('value_fundamental_complete') else '필수 전망 부족·선정 제외',
+        'targetPeriod': row.get('value_fundamental_period'),
+        'baselinePeriod': row.get('value_fundamental_baseline_period'),
+        'method': row.get('value_fundamental_forecast_method'),
+        'sourceDate': row.get('value_fundamental_source_date'),
+        'verifiedAt': row.get('value_fundamental_verified_at'),
+    } for row in fundamentals.to_dict('records')]
+    json_write(out/'rolling-fundamental-audit.json', rolling_audit)
+    report.setdefault('fundamentals', {})['rollingEvaluation'] = {
+        'requestedCount': len(fundamentals),
+        'availableCount': int(fundamentals['value_fundamental_complete'].sum()),
+        'annualWeightedEstimateCount': int(fundamentals['value_fundamental_forecast_mode'].eq('annual_weighted_estimate').sum()),
+        'policy': '최신 확정분기 다음 4분기 전망 / 최근 4분기 확정실적',
+    }
     attach_forecast_status(report, forecast_status)
     manifest = store_verified_frames(out, config['cache_dir'], prices, fundamentals, report, generated)
     engine_version = digest({name: (Path(__file__).parent/name).read_text('utf-8') for name in (
         'rotation_screener.py', 'rotation_rules.py', 'growth_discovery.py', 'reported_financials.py',
         'dart_fundamentals.py', 'kis_consensus.py',
         'growth_sources.py', 'growth_documents.py', 'forecast_integration.py', 'future_fundamentals.py',
-        'consensus_refresh.py',
+        'consensus_refresh.py', 'rolling_fundamentals.py',
         'value_growth.py',
         'combined_recommendations.py', 'performance_feedback.py')})[:16]
     context = {'generatedAt': generated, 'snapshotId': manifest['snapshotId'],

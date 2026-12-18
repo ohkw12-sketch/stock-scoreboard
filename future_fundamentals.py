@@ -1,9 +1,8 @@
-"""Build the value-board fundamental basis without using prior-year levels.
+"""Build rolling production fundamentals and retain calendar-year diagnostics.
 
-Current-year consensus or official guidance is preferred.  When neither source
-has a usable current-year sales and operating-profit pair, the prior year's
-quarter pattern is used only as a seasonality ratio to estimate quarters after
-the current year's latest verified actual quarter.
+Integrated, dated forecasts select the four quarters after the latest reported
+quarter. The legacy calendar-year calculation remains for isolated historical
+diagnostics; production valuation and growth use the rolling result.
 """
 from __future__ import annotations
 
@@ -13,6 +12,7 @@ import math
 import numpy as np
 import pandas as pd
 from reported_financials import reported_quarter_series, latest_reported_pair
+from rolling_fundamentals import apply_rolling_basis
 
 
 KST = timezone(timedelta(hours=9))
@@ -200,5 +200,11 @@ def attach_future_fundamentals(frame: pd.DataFrame, *, current_year: int | None 
             "value_fundamental_quality": _actual_quality(previous_sales, latest_sales, previous_op, latest_op),
             "value_fundamental_adjustment_pct": adjustment,
         })
+        if 'forecast_periods' in raw:
+            basis_day = pd.Timestamp(raw.get('forecast_basis_as_of') or datetime.now(KST).date()).date()
+            raw = apply_rolling_basis(raw, today=basis_day)
+            raw['value_fundamental_quality'] = _actual_quality(
+                raw['value_fundamental_previous_sales'], raw['value_fundamental_latest_sales'],
+                raw['value_fundamental_previous_op'], raw['value_fundamental_latest_op'])
         records.append(raw)
     return pd.DataFrame(records, index=data.index)
