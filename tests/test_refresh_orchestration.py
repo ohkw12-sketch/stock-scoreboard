@@ -73,6 +73,12 @@ class AtomicStoreTests(unittest.TestCase):
 
 
 class SectionIsolationTests(unittest.TestCase):
+    def test_forecast_coverage_uses_integrated_universe_instead_of_old_kis_count(self):
+        report = {'fundamentals': {'consensusCoverage': 143, 'consensus': {'freshTickers': []}}}
+        refresh_all.attach_forecast_status(report, {'status': '정상', 'totalConsensusCoverage': 703,
+                                                   'integratedTickers': 682, 'freshTickers': []})
+        self.assertEqual(report['fundamentals']['consensusCoverage'], 703)
+
     def setUp(self):
         self.previous = {"p2": {"rows": [{"ticker": "000001", "valueScore": 80}],
                                 "refreshState": {"sourceCutoff": "2026-09-03", "generatedAt": "old"}},

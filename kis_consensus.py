@@ -23,6 +23,7 @@ KST = timezone(timedelta(hours=9))
 TOKEN_URL = "https://openapi.koreainvestment.com:9443/oauth2/tokenP"
 ESTIMATE_URL = "https://openapi.koreainvestment.com:9443/uapi/domestic-stock/v1/quotations/estimate-perform"
 ESTIMATE_TR_ID = "HHKST668300C0"
+PARSER_VERSION = 'estimate-perform-v2'
 PRICE_URL = "https://openapi.koreainvestment.com:9443/uapi/domestic-stock/v1/quotations/inquire-price"
 PRICE_TR_ID = "FHKST01010100"
 INVESTOR_URL = "https://openapi.koreainvestment.com:9443/uapi/domestic-stock/v1/quotations/inquire-investor"
@@ -73,24 +74,21 @@ def _add_exact_year_fields(frame: pd.DataFrame) -> pd.DataFrame:
     if frame.empty:
         return frame
     result = frame.copy()
-    for column in ("sales_2026", "op_2026", "sales_2027", "op_2027"):
+    years = {datetime.now(KST).year, datetime.now(KST).year + 1, 2026, 2027}
+    for field in ('estimate_period', 'next_estimate_period'):
+        years.update(int(year) for year in frame.get(field, pd.Series(dtype=object)).map(_period_year) if pd.notna(year))
+    for column in (f'{kind}_{year}' for year in sorted(years) for kind in ('sales', 'op')):
         if column not in result:
             result[column] = np.nan
     for idx, row in result.iterrows():
         target_year = _period_year(row.get("estimate_period"))
         next_year = _period_year(row.get("next_estimate_period"))
-        if target_year == 2026:
-            result.at[idx, "sales_2026"] = row.get("forward_sales")
-            result.at[idx, "op_2026"] = row.get("forward_op")
-        elif target_year == 2027:
-            result.at[idx, "sales_2027"] = row.get("forward_sales")
-            result.at[idx, "op_2027"] = row.get("forward_op")
-        if next_year == 2026:
-            result.at[idx, "sales_2026"] = row.get("next_sales")
-            result.at[idx, "op_2026"] = row.get("next_op")
-        elif next_year == 2027:
-            result.at[idx, "sales_2027"] = row.get("next_sales")
-            result.at[idx, "op_2027"] = row.get("next_op")
+        for year, prefix in ((target_year, 'forward'), (next_year, 'next')):
+            if year:
+                for kind in ('sales', 'op'):
+                    value = row.get(f'{prefix}_{kind}')
+                    if pd.notna(value):
+                        result.at[idx, f'{kind}_{year}'] = value
     result["amount_unit"] = "억원"
     return result
 
@@ -103,7 +101,9 @@ def parse_estimate_payload(payload: dict, ticker: str, sector: str = "미분류"
     income = payload.get("output2") or []
     indicators = payload.get("output3") or []
     periods = [str(row.get("dt", "")) for row in (payload.get("output4") or [])]
-    if not periods or len(income) < 4 or len(indicators) < 4:
+    # Current KIS responses may omit PER and include net-profit rows. Missing
+    # optional valuation indicators must not discard valid annual sales/OP.
+    if not periods or len(income) < 4:
         return None
 
     # KIS documents this response as fixed rows: sales, sales growth,
@@ -130,7 +130,7 @@ def parse_estimate_payload(payload: dict, ticker: str, sector: str = "미분류"
     annual_amounts = {}
     for index, period in enumerate(periods[:5]):
         year = _period_year(period)
-        if year in {2026, 2027}:
+        if year is not None:
             period_key = f"data{index + 1}"
             annual_amounts[f"sales_{year}"] = _number(income[0].get(period_key))
             annual_amounts[f"op_{year}"] = _number(income[2].get(period_key))
@@ -145,8 +145,8 @@ def parse_estimate_payload(payload: dict, ticker: str, sector: str = "미분류"
         op_growth = 999.0
     else:
         op_growth = provider_op_growth
-    eps = _one_decimal(indicators[1].get(key))
-    forward_pe = _one_decimal(indicators[3].get(key))
+    eps = _one_decimal(indicators[1].get(key)) if len(indicators) > 1 else np.nan
+    forward_pe = _one_decimal(indicators[3].get(key)) if len(indicators) > 3 else np.nan
     if np.isnan(forward_op):
         return None
     provider_date = _date_text(summary.get("estdate"))
@@ -174,6 +174,7 @@ def parse_estimate_payload(payload: dict, ticker: str, sector: str = "미분류"
         "op_2026": annual_amounts.get("op_2026", np.nan),
         "sales_2027": annual_amounts.get("sales_2027", np.nan),
         "op_2027": annual_amounts.get("op_2027", np.nan),
+        **annual_amounts,
         "amount_unit": "억원",
         "future_op_basis": "흑자전환" if np.isfinite(prior_op) and np.isfinite(forward_op) and prior_op <= 0 < forward_op else "증가율",
         "forward_pe": forward_pe,
@@ -359,6 +360,7 @@ def collect_kis_consensus(prices: pd.DataFrame, config: dict) -> tuple[pd.DataFr
     except (OSError, ValueError):
         state = {"cursor": 0}
     checks = state.get("byTicker", {})
+    parser_changed = state.get('parserVersion') != PARSER_VERSION
     now = pd.Timestamp.now(tz="UTC")
     now_text = now.tz_convert(KST).isoformat(timespec="seconds")
     tickers = latest["ticker"].tolist()
@@ -371,7 +373,7 @@ def collect_kis_consensus(prices: pd.DataFrame, config: dict) -> tuple[pd.DataFr
     force = config.get("force_refresh") or config.get("force_full_refresh")
     due = tickers if force else list(dict.fromkeys(priority + cached_tickers + discovery))
     targets = [ticker for ticker in due if ticker in tickers and (
-        force or pd.isna(pd.to_datetime(checks.get(ticker, {}).get("nextCheckAt"), errors="coerce", utc=True))
+        force or parser_changed or pd.isna(pd.to_datetime(checks.get(ticker, {}).get("nextCheckAt"), errors="coerce", utc=True))
         or pd.to_datetime(checks[ticker]["nextCheckAt"], utc=True) <= now
     )][:(len(tickers) if force else max(1, int(config.get("kis_consensus_max_requests", 600))))]
     sector_map = latest.set_index("ticker")["sector"].to_dict()
@@ -454,7 +456,7 @@ def collect_kis_consensus(prices: pd.DataFrame, config: dict) -> tuple[pd.DataFr
         combined.to_csv(cache_path, index=False, encoding="utf-8-sig")
     else:
         combined = cached
-    state_path.write_text(json.dumps({"cursor": (cursor + batch_size) % max(len(tickers), 1),
+    state_path.write_text(json.dumps({"cursor": (cursor + batch_size) % max(len(tickers), 1), 'parserVersion': PARSER_VERSION,
                                      "byTicker": checks}, ensure_ascii=False, indent=2), encoding="utf-8")
     failures_path.write_text(json.dumps({"attemptedAt": now_text, "stocks": failures,
                                         "unavailable": unavailable}, ensure_ascii=False, indent=2), encoding="utf-8")

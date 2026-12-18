@@ -86,6 +86,35 @@ class ForecastIntegrationTests(unittest.TestCase):
         self.assertEqual(row.consensus_confidence_factor, 1.0)
         self.assertEqual(status["integratedTickers"], 1)
 
+    def test_cached_point_keeps_original_verification_time(self):
+        rows = [forecast('123456', year, 100, 10, day='2026-12-03') for year in (2026, 2027)]
+        for row in rows:
+            row['lastVerifiedAt'] = '2026-12-04T16:00:00+09:00'
+        frame, status = integrate_forecasts(self.base, rows, [], today=date(2026, 12, 18),
+                                           fetched_at='2026-12-18T18:00:00+09:00')
+        self.assertEqual(frame.iloc[0].consensus_as_of, '2026-12-03')
+        self.assertEqual(frame.iloc[0].consensus_fetched_at, '2026-12-04T16:00:00+09:00')
+        self.assertEqual(status['verifiedAtByTicker']['123456'], '2026-12-04T16:00:00+09:00')
+
+    def test_year_rollover_uses_current_and_next_year_columns(self):
+        rows = [forecast('123456', 2027, 100, 10, day='2027-01-02'),
+                forecast('123456', 2028, 120, 15, day='2027-01-02')]
+        frame, _ = integrate_forecasts(self.base, rows, [], today=date(2027, 1, 3))
+        self.assertEqual(frame.iloc[0].consensus_sales_2028, 120)
+        self.assertEqual(frame.iloc[0].forecast_date_2028, '2027-01-02')
+
+    def test_older_fallback_cannot_replace_newer_primary_provider_value(self):
+        base = self.base.copy()
+        base['consensus_as_of'] = '2026-12-17'
+        base['consensus_fetched_at'] = '2026-12-18T18:00:00+09:00'
+        for year in (2026, 2027):
+            base[f'consensus_sales_{year}'] = 200
+            base[f'consensus_op_{year}'] = 20
+        rows = [forecast('123456', year, 100, 10, day='2026-12-03') for year in (2026, 2027)]
+        frame, _ = integrate_forecasts(base, rows, [], today=date(2026, 12, 18))
+        self.assertEqual(frame.iloc[0].consensus_prior_sales, 200)
+        self.assertEqual(frame.iloc[0].forecast_date_2026, '2026-12-17')
+
     def test_latest_consensus_row_is_selected_without_weighting(self):
         rows = [forecast("123456", 2026, 80, 8, day="2026-02-01"),
                 forecast("123456", 2026, 100, 10, day="2026-08-01"),

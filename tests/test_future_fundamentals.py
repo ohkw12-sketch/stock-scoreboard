@@ -45,6 +45,42 @@ class FutureFundamentalsTests(unittest.TestCase):
         self.assertTrue(bool(result.value_fundamental_seasonality_used))
         self.assertEqual(result.value_fundamental_prior_year_role, "계절성 비율만")
 
+    def test_q3_actual_rolls_comparison_and_only_estimates_q4(self):
+        row = self.base() | {
+            'as_of': '2026-09-30', 'normalization_as_of': '2026-09-30',
+            'normalization_periods': '2025Q4,2026Q1,2026Q2,2026Q3',
+            'normalized_sales_q3': 240, 'normalized_op_q3': 24,
+            'sales_previous': 300, 'op_previous': 30,
+        }
+        result = attach_future_fundamentals(pd.DataFrame([row]), current_year=2026).iloc[0]
+        self.assertEqual(result.value_fundamental_previous_period, '2026Q2')
+        self.assertEqual(result.value_fundamental_latest_period, '2026Q3')
+        self.assertEqual(result.value_fundamental_latest_sales, 240)
+        self.assertIsNone(result.value_fundamental_q3_sales_estimate)
+        self.assertEqual(result.value_fundamental_q4_sales_estimate, 324)
+        self.assertEqual(result.value_fundamental_sales, 864)
+        self.assertAlmostEqual(result.value_fundamental_op, 124.8)
+
+    def test_new_year_never_relabels_prior_year_quarters_as_current(self):
+        row = self.base() | {
+            'as_of': '2027-03-31', 'normalization_as_of': '2027-03-31',
+            'normalization_periods': '2026Q2,2026Q3,2026Q4,2027Q1',
+            'consensus_sales_2027': 1000, 'consensus_op_2027': 100,
+        }
+        result = attach_future_fundamentals(pd.DataFrame([row]), current_year=2027).iloc[0]
+        self.assertEqual(result.value_fundamental_latest_period, '2027Q1')
+        self.assertIsNone(result.value_fundamental_previous_period)
+        self.assertIsNone(result.value_fundamental_q2_sales)
+        self.assertEqual(result.value_fundamental_actual_periods, '2027Q1')
+
+    def test_nonadjacent_actual_quarters_do_not_create_acceleration(self):
+        row = self.base() | {
+            'as_of': '2026-09-30', 'normalization_periods': '2026Q1,2026Q3',
+        }
+        result = attach_future_fundamentals(pd.DataFrame([row]), current_year=2026).iloc[0]
+        self.assertIsNone(result.value_fundamental_previous_period)
+
+
 
 if __name__ == "__main__":
     unittest.main()

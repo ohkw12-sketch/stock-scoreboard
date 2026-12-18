@@ -60,8 +60,10 @@ def _forecast_point(row):
         "url": _source_url(row),
         "status": row.get("status"),
         "confidence": 1.0,
-        "source": "FnGuide 공개 집계" if row.get("status") == "외부 집계 컨센서스" else "증권사 리포트",
+        "source": row.get('source') or ("FnGuide 공개 집계" if row.get("status") == "외부 집계 컨센서스" else "증권사 리포트"),
         "guidance": False, "guidance_selected": False, "consensus_selected": True,
+        "verified_at": row.get('lastVerifiedAt') or row.get('verifiedAt'),
+        "fetch_status": row.get('fetchStatus') or '이전 검증값',
     }
 
 
@@ -75,6 +77,8 @@ def _guidance_point(row):
         "status": "회사 공식 가이던스", "confidence": 1.0,
         "source": "회사 공식 가이던스", "guidance": True,
         "guidance_selected": True, "consensus_selected": False,
+        "verified_at": row.get('verified_at') or row.get('fetched_at') or row.get('collected_at'),
+        "fetch_status": row.get('fetch_status'),
     }
 
 
@@ -93,14 +97,17 @@ def _overlay(base, official):
     consensus_selected = False
     official_is_newer = _date_value(official.get("date")) >= _date_value(base.get("date"))
     selected_dates = []
+    selected_verifications = []
     for key in ("sales", "op"):
         if official.get(key) is not None and (base.get(key) is None or official_is_newer):
             result[key] = official[key]
             guidance_selected = True
             selected_dates.append(official.get("date"))
+            selected_verifications.append(official.get('verified_at'))
         elif base.get(key) is not None:
             consensus_selected = True
             selected_dates.append(base.get("date"))
+            selected_verifications.append(base.get('verified_at'))
     result.update(guidance=guidance_selected, guidance_available=True,
                   guidance_selected=guidance_selected,
                   consensus_selected=consensus_selected,
@@ -118,6 +125,7 @@ def _overlay(base, official):
     else:
         result["selection_reason"] = "가이던스보다 최신인 컨센서스 사용"
     result["date"] = max(filter(None, selected_dates), default=None)
+    result['verified_at'] = max(filter(None, selected_verifications), default=None)
     return result
 
 
@@ -144,9 +152,32 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
             rejected.append({"ticker": ticker, "period": raw.get("period"), "status": raw.get("status")})
             continue
         point = _forecast_point(raw)
+        if _date_value(point.get('date')) == date.min or _date_value(point.get('date')) > today:
+            rejected.append({'ticker': ticker, 'period': raw.get('period'), 'status': '기준일 미확인 또는 미래'})
+            continue
         key = (ticker, year)
         if key not in annual or _date_value(point.get("date")) >= _date_value(annual[key].get("date")):
             annual[key] = point
+
+    # A fallback file must not replace a more recently published KIS value.
+    # Dates are provider publication dates; fetch time is never a substitute.
+    for raw in fundamentals.to_dict('records'):
+        ticker = str(raw.get('ticker') or '').zfill(6)
+        for year in (current_year, next_year):
+            sales, op = _number(raw.get(f'consensus_sales_{year}')), _number(raw.get(f'consensus_op_{year}'))
+            day = raw.get(f'forecast_date_{year}')
+            if _date_value(day) == date.min:
+                day = raw.get('consensus_as_of')
+            if sales is None or sales <= 0 or op is None or not date.min < _date_value(day) <= today:
+                continue
+            key = (ticker, year)
+            if key not in annual or _date_value(day) > _date_value(annual[key].get('date')):
+                annual[key] = {'sales': sales, 'op': op, 'date': str(day),
+                    'url': raw.get(f'forecast_source_url_{year}') or raw.get('consensus_source_url'),
+                    'source': raw.get(f'forecast_source_{year}') or raw.get('consensus_source') or 'KIS',
+                    'status': raw.get(f'forecast_status_{year}') or raw.get('consensus_status') or '이전 검증값',
+                    'guidance': False, 'guidance_selected': False, 'consensus_selected': True,
+                    'verified_at': raw.get(f'forecast_verified_at_{year}') or raw.get('consensus_fetched_at')}
 
     official = {}
     for raw in guidance_rows or []:
@@ -157,6 +188,9 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
                 or not re.fullmatch(r"\d{6}", ticker)):
             continue
         point = _guidance_point(raw)
+        if _date_value(point.get('date')) == date.min or _date_value(point.get('date')) > today:
+            rejected.append({'ticker': ticker, 'period': raw.get('period'), 'status': '가이던스 기준일 미확인 또는 미래'})
+            continue
         key = (ticker, year)
         if key not in official or _date_value(point.get("date")) >= _date_value(official[key].get("date")):
             official[key] = point
@@ -197,12 +231,14 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
     }
     for year in (current_year, next_year):
         columns.update({
+            f'consensus_sales_{year}': np.nan, f'consensus_op_{year}': np.nan,
             f"forecast_source_{year}": None,
             f"forecast_date_{year}": None,
             f"forecast_source_url_{year}": None,
             f"forecast_status_{year}": None,
             f"forecast_guidance_used_{year}": False,
             f"forecast_consensus_used_{year}": False,
+            f'forecast_verified_at_{year}': None,
         })
     for column, default in columns.items():
         if column not in frame:
@@ -216,10 +252,12 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
         *(f"forecast_date_{year}" for year in (current_year, next_year)),
         *(f"forecast_source_url_{year}" for year in (current_year, next_year)),
         *(f"forecast_status_{year}" for year in (current_year, next_year)),
+        *(f"forecast_verified_at_{year}" for year in (current_year, next_year)),
     }:
         frame[column] = frame[column].astype(object)
 
     integrated, guidance_used, consensus_used, annual_available = [], [], [], set()
+    verified = {}
     for ticker in frame["ticker"]:
         current, forward = annual.get((ticker, current_year)), annual.get((ticker, next_year))
         mask = frame["ticker"].eq(ticker)
@@ -227,15 +265,15 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
             if not point:
                 continue
             annual_available.add(ticker)
-            if year in (2026, 2027):
-                frame.loc[mask, f"consensus_sales_{year}"] = point.get("sales")
-                frame.loc[mask, f"consensus_op_{year}"] = point.get("op")
+            frame.loc[mask, f"consensus_sales_{year}"] = point.get("sales")
+            frame.loc[mask, f"consensus_op_{year}"] = point.get("op")
             frame.loc[mask, f"forecast_source_{year}"] = point.get("source")
             frame.loc[mask, f"forecast_date_{year}"] = point.get("date")
             frame.loc[mask, f"forecast_source_url_{year}"] = point.get("url")
             frame.loc[mask, f"forecast_status_{year}"] = point.get("status")
             frame.loc[mask, f"forecast_guidance_used_{year}"] = bool(point.get("guidance_selected"))
             frame.loc[mask, f"forecast_consensus_used_{year}"] = bool(point.get("consensus_selected"))
+            frame.loc[mask, f'forecast_verified_at_{year}'] = point.get('verified_at') or fetched_at
         if not current or not forward:
             continue
         current_sales, next_sales = current.get("sales"), forward.get("sales")
@@ -261,9 +299,10 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
         guidance_url = forward.get("guidance_url") or current.get("guidance_url")
         estimate_status = f"{current.get('status')} / {forward.get('status')}"
         confidence = 1.0
+        selected_verified_at = max(filter(None, (current.get('verified_at'), forward.get('verified_at'))), default=fetched_at)
         updates = {
             "consensus_as_of": latest, "consensus_as_of_precision": "day",
-            "consensus_provider_date_raw": latest, "consensus_fetched_at": fetched_at,
+            "consensus_provider_date_raw": latest, "consensus_fetched_at": selected_verified_at,
             "estimate_period": f"{next_year}.12E", "prior_period": f"{current_year}.12",
             "next_estimate_period": None, "consensus_prior_sales": current_sales,
             "consensus_prior_op": current_op, "consensus_forward_sales": next_sales,
@@ -278,19 +317,20 @@ def integrate_forecasts(fundamentals: pd.DataFrame, forecast_rows: list[dict],
         for column, value in updates.items():
             frame.loc[mask, column] = value
         integrated.append(ticker)
+        verified[ticker] = selected_verified_at
         if used_guidance:
             guidance_used.append(ticker)
         if used_consensus:
             consensus_used.append(ticker)
 
     dates = [point.get("date") for point in annual.values() if point.get("date")]
-    verified = {ticker: fetched_at for ticker in integrated}
     return frame, {
         "status": "정상", "source": "증권사 리포트·FnGuide 공개 집계 + 회사 공식 가이던스",
         "asOfDate": max(dates, default=None), "currentYear": current_year, "nextYear": next_year,
         "annualForecastTickers": len(annual_available), "integratedTickers": len(set(integrated)),
         "guidancePreferredTickers": len(set(guidance_used)),
         "consensusPreferredTickers": len(set(consensus_used)),
+        "totalConsensusCoverage": int(frame.loc[frame['consensus_as_of'].notna(), 'ticker'].nunique()),
         "rejectedDisagreementPoints": len(rejected),
         "rejected": rejected,
         "freshTickers": sorted(set(integrated)), "verifiedAtByTicker": verified,

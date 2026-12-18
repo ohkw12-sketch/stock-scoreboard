@@ -2,8 +2,8 @@
 
 Current-year consensus or official guidance is preferred.  When neither source
 has a usable current-year sales and operating-profit pair, the prior year's
-quarter pattern is used only as a seasonality ratio to extend the current
-year's verified Q1 and Q2 results into Q3 and Q4.
+quarter pattern is used only as a seasonality ratio to estimate quarters after
+the current year's latest verified actual quarter.
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import math
 
 import numpy as np
 import pandas as pd
+from reported_financials import reported_quarter_series, latest_reported_pair
 
 
 KST = timezone(timedelta(hours=9))
@@ -33,10 +34,8 @@ def _truthy(value) -> bool:
 
 
 def _current_quarters(row, year: int):
-    periods = str(row.get("normalization_periods") or "")
-    if periods and not all(f"{year}Q{quarter}" in periods for quarter in (1, 2)):
-        return (None,) * 4
-    return tuple(_number(row.get(f"normalized_{kind}_q{quarter}"))
+    quarters = {q['quarter']: q for q in reported_quarter_series(row, current_year=year)}
+    return tuple(quarters.get(quarter, {}).get(kind)
                  for kind, quarter in (("sales", 1), ("sales", 2), ("op", 1), ("op", 2)))
 
 
@@ -102,6 +101,8 @@ def attach_future_fundamentals(frame: pd.DataFrame, *, current_year: int | None 
 
     records = []
     for raw in data.to_dict("records"):
+        actual = reported_quarter_series(raw, current_year=year)
+        previous_quarter, latest_quarter = latest_reported_pair(raw, current_year=year)
         q1_sales, q2_sales, q1_op, q2_op = _current_quarters(raw, year)
         forecast_sales = _number(raw.get(f"consensus_sales_{year}"))
         forecast_op = _number(raw.get(f"consensus_op_{year}"))
@@ -117,37 +118,37 @@ def attach_future_fundamentals(frame: pd.DataFrame, *, current_year: int | None 
         source_url = (raw.get(f"forecast_source_url_{year}") or raw.get("consensus_source_url")
                       if forecast_complete else None)
 
-        if not forecast_complete:
-            (p_q1_sales, p_q2_sales, p_q3_sales, p_q4_sales,
-             p_q1_op, p_q2_op, p_q3_op, p_q4_op) = _prior_seasonality(raw, year)
-            current_h1_sales = (q1_sales + q2_sales
-                                if q1_sales is not None and q2_sales is not None else None)
-            prior_h1_sales = (p_q1_sales + p_q2_sales
-                              if p_q1_sales is not None and p_q2_sales is not None else None)
-            valid_sales_pattern = (
-                current_h1_sales is not None and current_h1_sales > 0
-                and prior_h1_sales is not None and prior_h1_sales > 0
-                and p_q3_sales is not None and p_q3_sales > 0
-                and p_q4_sales is not None and p_q4_sales > 0
-            )
-            if valid_sales_pattern and q1_op is not None and q2_op is not None:
-                sales_scale = current_h1_sales / prior_h1_sales
-                q3_sales, q4_sales = p_q3_sales * sales_scale, p_q4_sales * sales_scale
-                current_h1_op = q1_op + q2_op
-                prior_h1_op = (p_q1_op + p_q2_op
-                               if p_q1_op is not None and p_q2_op is not None else None)
-                if (prior_h1_op is not None and prior_h1_op > 0
-                        and p_q3_op is not None and p_q4_op is not None):
-                    op_scale = current_h1_op / prior_h1_op
-                    q3_op, q4_op = p_q3_op * op_scale, p_q4_op * op_scale
-                else:
-                    h1_margin = current_h1_op / current_h1_sales
-                    q3_op, q4_op = q3_sales * h1_margin, q4_sales * h1_margin
-                annual_sales = current_h1_sales + q3_sales + q4_sales
-                annual_op = current_h1_op + q3_op + q4_op
-                seasonality_used = True
-                source = f"{year}년 1·2분기 실제 + {year - 1}년 계절성"
-                source_url = raw.get("source_url")
+        if not forecast_complete and actual:
+            last_q = actual[-1]['quarter']
+            contiguous = [q['quarter'] for q in actual] == list(range(1, last_q + 1))
+            current_sales = sum(q['sales'] for q in actual)
+            current_op = sum(q['op'] for q in actual)
+            if contiguous and last_q == 4:
+                annual_sales, annual_op = current_sales, current_op
+                source = f"{year}년 4개 분기 확정실적"
+            elif contiguous:
+                prior = {q['quarter']: q for q in reported_quarter_series(raw, current_year=year - 1)}
+                remaining = list(range(last_q + 1, 5))
+                prior_ytd_sales = _number(raw.get('sales_previous'))
+                prior_ytd_op = _number(raw.get('op_previous'))
+                report_end = pd.to_datetime(raw.get('as_of'), errors='coerce')
+                same_period = pd.notna(report_end) and str(report_end.date()) == actual[-1]['asOf']
+                if (same_period and prior_ytd_sales and prior_ytd_sales > 0
+                        and all(q in prior for q in remaining)):
+                    estimates = {}
+                    for quarter in remaining:
+                        sales_estimate = prior[quarter]['sales'] * current_sales / prior_ytd_sales
+                        op_estimate = (prior[quarter]['op'] * current_op / prior_ytd_op
+                                       if prior_ytd_op and prior_ytd_op > 0
+                                       else sales_estimate * current_op / current_sales)
+                        estimates[quarter] = (sales_estimate, op_estimate)
+                    q3_sales, q3_op = estimates.get(3, (None, None))
+                    q4_sales, q4_op = estimates.get(4, (None, None))
+                    annual_sales = current_sales + sum(v[0] for v in estimates.values())
+                    annual_op = current_op + sum(v[1] for v in estimates.values())
+                    seasonality_used = True
+                    source = f"{year}년 1~{last_q}분기 실제 + {year - 1}년 계절성"
+                    source_url = raw.get('source_url')
 
         complete = annual_sales is not None and annual_sales > 0 and annual_op is not None
         opm = annual_op / annual_sales * 100 if complete else None
@@ -157,8 +158,13 @@ def attach_future_fundamentals(frame: pd.DataFrame, *, current_year: int | None 
                              if complete and next_sales is not None and next_sales > 0 else None)
         next_op_growth = ((next_op / (annual_op / KRW_100M) - 1) * 100
                           if complete and annual_op and annual_op > 0 and next_op is not None else None)
-        adjustment = ((annual_op / ((q1_op + q2_op) * 2) - 1) * 100
-                      if complete and q1_op is not None and q2_op is not None and q1_op + q2_op > 0 else None)
+        actual_op = sum(q['op'] for q in actual)
+        adjustment = ((annual_op / (actual_op * 4 / len(actual)) - 1) * 100
+                      if complete and actual and actual_op > 0 else None)
+        previous_sales = previous_quarter['sales'] if previous_quarter else None
+        previous_op = previous_quarter['op'] if previous_quarter else None
+        latest_sales = latest_quarter['sales'] if latest_quarter else None
+        latest_op = latest_quarter['op'] if latest_quarter else None
 
         raw.update({
             "value_fundamental_year": year,
@@ -183,7 +189,15 @@ def attach_future_fundamentals(frame: pd.DataFrame, *, current_year: int | None 
             "value_fundamental_q4_op_estimate": q4_op,
             "value_fundamental_next_sales_growth_pct": next_sales_growth,
             "value_fundamental_next_op_growth_pct": next_op_growth,
-            "value_fundamental_quality": _actual_quality(q1_sales, q2_sales, q1_op, q2_op),
+            "value_fundamental_actual_periods": ','.join(q['period'] for q in actual),
+            "value_fundamental_previous_period": previous_quarter['period'] if previous_quarter else None,
+            "value_fundamental_latest_period": latest_quarter['period'] if latest_quarter else None,
+            "value_fundamental_previous_sales": previous_sales,
+            "value_fundamental_latest_sales": latest_sales,
+            "value_fundamental_previous_op": previous_op,
+            "value_fundamental_latest_op": latest_op,
+            "value_fundamental_reported_as_of": latest_quarter['asOf'] if latest_quarter else None,
+            "value_fundamental_quality": _actual_quality(previous_sales, latest_sales, previous_op, latest_op),
             "value_fundamental_adjustment_pct": adjustment,
         })
         records.append(raw)

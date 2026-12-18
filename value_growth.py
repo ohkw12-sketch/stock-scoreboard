@@ -6,10 +6,11 @@ from datetime import datetime, timedelta, timezone
 import math
 
 import pandas as pd
+from reported_financials import four_quarter_metrics
 
 
 KST = timezone(timedelta(hours=9))
-RULE_VERSION = "value-growth-split-4.1"
+RULE_VERSION = "value-growth-split-5.0"
 DISPLAY_LIMIT = 20
 
 
@@ -138,8 +139,14 @@ def _price_metrics(prices: pd.DataFrame) -> dict[str, dict]:
 
 
 def _risk(fundamental: dict, price: dict, value_row: dict, growth_row: dict) -> tuple[int, list[str], dict]:
-    op = [_number(fundamental.get(f"value_fundamental_q{quarter}_op")) for quarter in (1, 2)]
-    sales = [_number(fundamental.get(f"value_fundamental_q{quarter}_sales")) for quarter in (1, 2)]
+    rolling = 'value_fundamental_latest_period' in fundamental
+    op = ([_number(fundamental.get(f"value_fundamental_{position}_op")) for position in ('previous', 'latest')]
+          if rolling else [_number(fundamental.get(f"value_fundamental_q{quarter}_op")) for quarter in (1, 2)])
+    sales = ([_number(fundamental.get(f"value_fundamental_{position}_sales")) for position in ('previous', 'latest')]
+             if rolling else [_number(fundamental.get(f"value_fundamental_q{quarter}_sales")) for quarter in (1, 2)])
+    comparison = growth_row.get('reportedQuarterComparisonBasis') or (
+        f"{fundamental.get('value_fundamental_previous_period')}→{fundamental.get('value_fundamental_latest_period')}"
+        if rolling else '1분기→2분기')
     warnings: list[str] = []
     penalty = 0
 
@@ -153,7 +160,7 @@ def _risk(fundamental: dict, price: dict, value_row: dict, growth_row: dict) -> 
         warnings.append("내년 예상 영업이익 감소 -7")
     elif forward_op_growth is None and q2_decline:
         penalty += 7
-        warnings.append("2026년 2분기 영업이익이 1분기보다 감소 -7")
+        warnings.append(f"{comparison} 영업이익 감소 -7")
 
     margins = [profit / revenue * 100 if profit is not None and revenue and revenue > 0 else None
                 for profit, revenue in zip(op, sales)]
@@ -163,7 +170,7 @@ def _risk(fundamental: dict, price: dict, value_row: dict, growth_row: dict) -> 
     if (margins[0] is not None and latest_margin is not None
             and latest_margin < margins[0] * .70):
         penalty += 5
-        warnings.append("2026년 2분기 영업이익률이 1분기의 70% 미만 -5")
+        warnings.append(f"{comparison} 최신 영업이익률이 직전 분기의 70% 미만 -5")
 
     current_annualized_pop = _number(value_row.get("normalizedPOP"))
     sector_pop = _number(value_row.get("sectorNormalizedPOP"))
@@ -186,8 +193,9 @@ def _risk(fundamental: dict, price: dict, value_row: dict, growth_row: dict) -> 
             round(forward_op_growth, 1) if forward_op_growth is not None else None
         ),
         "latestQuarterOperatingMarginPct": round(latest_margin, 1) if latest_margin is not None else None,
-        "fourQuarterAverageOperatingMarginPct": round(average_margin, 1) if average_margin is not None else None,
-        "currentHalfAverageOperatingMarginPct": round(average_margin, 1) if average_margin is not None else None,
+        "fourQuarterAverageOperatingMarginPct": four_quarter_metrics(fundamental)['averageQuarterlyOperatingMarginPct'],
+        "recentTwoQuarterAverageOperatingMarginPct": round(average_margin, 1) if average_margin is not None else None,
+        "reportedQuarterComparisonBasis": comparison,
         "currentQuarterAnnualizedPOP": round(current_annualized_pop, 1) if current_annualized_pop is not None else None,
         "sectorNormalizedPOP": round(sector_pop, 1) if sector_pop is not None else None,
         "consensusOnlyEvidence": _consensus_only(growth_row),

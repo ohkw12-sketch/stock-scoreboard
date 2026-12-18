@@ -206,14 +206,16 @@ class GrowthTest(unittest.TestCase):
         self.assertIn('2026E 영업이익률 20.0%', board['rows'][0]['financialSummary'])
         self.assertIn('20일 평균 거래대금 20억원', board['rows'][0]['financialSummary'])
 
-    def test_growth_keeps_top_fifty_internal_candidates_and_top_ten_display(self):
+    def test_growth_keeps_all_internal_candidates_and_caps_display_only(self):
         p = prices(60)
         events = [event(ticker=f'{i:06d}', identity=str(i)) for i in range(1, 61)]
         board = build_growth_board(p, pd.DataFrame(), events, {}, NOW,
                                    config={'growth_candidate_count': 50})
         self.assertEqual(board['dataStatus']['preCutCandidateCount'], 60)
-        self.assertEqual(board['dataStatus']['candidateCount'], 50)
-        self.assertEqual(len(board['_audit']), 50)
+        self.assertEqual(board['dataStatus']['candidateCount'], 60)
+        self.assertEqual(board['dataStatus']['sourceDisplayCandidateCount'], 50)
+        self.assertFalse(board['dataStatus']['preSelectionLimitApplied'])
+        self.assertEqual(len(board['_audit']), 60)
         self.assertEqual(len(board['rows']), 10)
         self.assertEqual(set(board['rows'][0]['scoreComponents']), {
             'eventScale', 'salesPersistence', 'profitConversion', 'marginAcceleration',
@@ -242,6 +244,25 @@ class GrowthTest(unittest.TestCase):
         self.assertEqual(profile['operatingMarginChangePp'], 10)
         self.assertEqual(profile['operatingMarginAcceleration'], '개선')
         self.assertGreater(profile['_marginAccelerationScore'], 50)
+
+    def test_latest_q2_q3_margin_pair_drives_acceleration(self):
+        profile = fundamental_profile({
+            'value_fundamental_year': 2026, 'value_fundamental_complete': True,
+            'value_fundamental_opm_pct': 15, 'value_fundamental_op': 60,
+            'value_fundamental_previous_period': '2026Q2', 'value_fundamental_latest_period': '2026Q3',
+            'value_fundamental_previous_sales': 100, 'value_fundamental_latest_sales': 150,
+            'value_fundamental_previous_op': 20, 'value_fundamental_latest_op': 15,
+            'value_fundamental_q1_sales': 100, 'value_fundamental_q2_sales': 100,
+            'value_fundamental_q1_op': 5, 'value_fundamental_q2_op': 20,
+            'value_fundamental_reported_as_of': '2026-09-30',
+        })
+        self.assertEqual(profile['quarterlyGrowthRate'], 50)
+        self.assertEqual(profile['reportedQuarterComparisonBasis'], '2026Q2→2026Q3')
+        self.assertEqual(profile['operatingMarginChangePp'], -10)
+        self.assertEqual(profile['operatingMarginAcceleration'], '둔화')
+        self.assertEqual(profile['q1OperatingMarginPct'], 5)
+        self.assertEqual(profile['latestOperatingMarginPct'], 10)
+        self.assertEqual(profile['reportedFinancialAsOf'], '2026-09-30')
 
     def test_industry_indicator_requires_explicit_product_link(self):
         indicator = {

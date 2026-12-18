@@ -46,6 +46,19 @@ class KisConsensusParserTests(unittest.TestCase):
     def test_rejects_failed_payload(self):
         self.assertIsNone(parse_estimate_payload({"rt_cd": "1"}, "005930"))
 
+    def test_missing_optional_per_does_not_discard_current_six_row_income(self):
+        payload = {'rt_cd': '0', 'output1': {'estdate': '20261217'},
+                   'output2': [{'data1': '100', 'data2': '120'}, {'data1': '0', 'data2': '200'},
+                               {'data1': '10', 'data2': '20'}, {'data1': '0', 'data2': '1000'},
+                               {'data1': '8', 'data2': '15'}, {'data1': '0', 'data2': '875'}],
+                   'output3': [{'data1': '1'}, {'data1': '1000'}, {'data1': '10'}],
+                   'output4': [{'dt': '2026.12E'}, {'dt': '2027.12E'}]}
+        row = parse_estimate_payload(payload, '000660')
+        self.assertEqual(row['sales_2026'], 100)
+        self.assertEqual(row['op_2027'], 20)
+        self.assertTrue(np.isnan(row['forward_pe']))
+        self.assertEqual(row['as_of'], '2026-12-17')
+
     def test_decodes_kis_implied_decimal_scale(self):
         payload = {
             "rt_cd": "0",

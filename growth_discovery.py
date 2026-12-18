@@ -714,10 +714,16 @@ def fundamental_profile(row):
     op = number(row.get('value_fundamental_op'))
     margin = number(row.get('value_fundamental_opm_pct'))
     forecast_growth = number(row.get('value_fundamental_next_sales_growth_pct'))
-    q1_sales = number(row.get('value_fundamental_q1_sales'))
-    q2_sales = number(row.get('value_fundamental_q2_sales'))
-    q1_op = number(row.get('value_fundamental_q1_op'))
-    q2_op = number(row.get('value_fundamental_q2_op'))
+    # Legacy half-year fixtures remain readable; production rows carry dated
+    # latest/previous quarter fields from attach_future_fundamentals.
+    rolling = 'value_fundamental_latest_period' in row
+    q1_sales = number(row.get('value_fundamental_previous_sales' if rolling else 'value_fundamental_q1_sales'))
+    q2_sales = number(row.get('value_fundamental_latest_sales' if rolling else 'value_fundamental_q2_sales'))
+    q1_op = number(row.get('value_fundamental_previous_op' if rolling else 'value_fundamental_q1_op'))
+    q2_op = number(row.get('value_fundamental_latest_op' if rolling else 'value_fundamental_q2_op'))
+    previous_period = row.get('value_fundamental_previous_period') if rolling else f"{row.get('value_fundamental_year')}Q1"
+    latest_period = row.get('value_fundamental_latest_period') if rolling else f"{row.get('value_fundamental_year')}Q2"
+    comparison_basis = f'{previous_period}→{latest_period}' if previous_period and latest_period else '동일연도 연속 분기 비교 대기'
     sequential_growth = ((q2_sales / q1_sales - 1) * 100
                          if q1_sales is not None and q1_sales > 0 and q2_sales is not None else None)
     growth = forecast_growth
@@ -736,8 +742,8 @@ def fundamental_profile(row):
         q2_margin - q1_margin
         if q1_margin is not None and q2_margin is not None else None
     )
-    # Only current-year Q1 -> Q2 is used. Prior-year profit levels never enter
-    # this score; they remain seasonality ratios for the forecast fallback.
+    # Compare the newest consecutive verified current-year quarters. Prior-year
+    # absolute profit remains excluded from this score.
     margin_acceleration = (
         max(0, min(100, 50 + margin_change * 8
                        + 15 * int(q1_op is not None and q1_op <= 0 < q2_op)))
@@ -751,16 +757,32 @@ def fundamental_profile(row):
     source = row.get('value_fundamental_source')
     year = number(row.get('value_fundamental_year'))
     growth_basis = (f"{int(year) + 1}E/{int(year)}E 매출" if forecast_growth is not None and year
-                    else f"{int(year)}년 2Q/1Q 매출" if year else "당해연도 분기 매출")
+                    else f"{comparison_basis} 매출")
+    def original_margin(quarter):
+        revenue = number(row.get(f'value_fundamental_q{quarter}_sales'))
+        profit = number(row.get(f'value_fundamental_q{quarter}_op'))
+        return round(profit / revenue * 100, 1) if profit is not None and revenue and revenue > 0 else None
+    def date_text(value):
+        return str(value) if value is not None and pd.notna(value) else None
     return {'growthRate': round(growth, 1) if growth is not None else None,
             'growthBasis': growth_basis,
             'growthComparable': forecast_growth is not None,
             'quarterlyGrowthRate': (
                 round(sequential_growth, 1) if sequential_growth is not None else None
             ),
-            'quarterlyGrowthBasis': f"{int(year)}년 2Q/1Q 매출" if year else "당해연도 2Q/1Q 매출",
-            'q1OperatingMarginPct': round(q1_margin, 1) if q1_margin is not None else None,
-            'q2OperatingMarginPct': round(q2_margin, 1) if q2_margin is not None else None,
+            'quarterlyGrowthBasis': f"{comparison_basis} 매출",
+            'reportedQuarterComparisonBasis': comparison_basis,
+            'previousReportedQuarter': previous_period,
+            'latestReportedQuarter': latest_period,
+            'reportedFinancialAsOf': date_text(row.get('value_fundamental_reported_as_of')),
+            'forecastSourceDate': date_text(row.get('value_fundamental_source_date')),
+            'forecastVerifiedAt': date_text(row.get('consensus_fetched_at')),
+            'currentYearForecastDate': date_text(row.get(f'forecast_date_{int(year)}')) if year else None,
+            'nextYearForecastDate': date_text(row.get(f'forecast_date_{int(year)+1}')) if year else None,
+            'previousOperatingMarginPct': round(q1_margin, 1) if q1_margin is not None else None,
+            'latestOperatingMarginPct': round(q2_margin, 1) if q2_margin is not None else None,
+            'q1OperatingMarginPct': original_margin(1),
+            'q2OperatingMarginPct': original_margin(2),
             'operatingMarginChangePp': round(margin_change, 1) if margin_change is not None else None,
             'operatingMarginAcceleration': (
                 '개선' if margin_change is not None and margin_change > 0
@@ -768,7 +790,7 @@ def fundamental_profile(row):
                 else '유지' if margin_change == 0 else '자료없음'
             ),
             'fundamentalScore': round(quality, 1) if quality is not None else None,
-            'fundamentalBasis': '당해연도 예상 영업이익률·1Q/2Q 실제 흑자; 재무건전성 종합점수 아님',
+            'fundamentalBasis': f'당해연도 예상 영업이익률·{comparison_basis} 실제 흑자; 재무건전성 종합점수 아님',
             'quarterlySales': round(q2_sales, 0) if q2_sales is not None else None,
             'reportedFourQuarterComplete': complete,
             'futureFundamentalComplete': complete,
@@ -1082,18 +1104,26 @@ def evidence_contents(events, limit=3):
 def financial_summary(profile, average_turnover):
     parts = []
     year = profile.get('fundamentalYear') or datetime.now(KST).year
+    if profile.get('priceAsOf'):
+        parts.append(f"주가 {profile['priceAsOf']}")
     if profile.get('averageQuarterlySales') is not None:
         parts.append(f"{year}E 분기평균 매출 {_eok(profile['averageQuarterlySales'])}")
     if profile.get('averageQuarterlyOperatingMarginPct') is not None:
         parts.append(f"{year}E 영업이익률 {profile['averageQuarterlyOperatingMarginPct']:.1f}%")
     if profile.get('operatingMarginChangePp') is not None:
         parts.append(
-            f"1Q→2Q 영업이익률 {profile['q1OperatingMarginPct']:.1f}%→"
-            f"{profile['q2OperatingMarginPct']:.1f}% "
+            f"{profile['reportedQuarterComparisonBasis']} 영업이익률 {profile['previousOperatingMarginPct']:.1f}%→"
+            f"{profile['latestOperatingMarginPct']:.1f}% "
             f"({profile['operatingMarginChangePp']:+.1f}%p)"
         )
     if profile.get('fundamentalSource'):
         parts.append(str(profile['fundamentalSource']))
+    if profile.get('reportedFinancialAsOf'):
+        parts.append(f"확정실적 {profile['reportedFinancialAsOf']}")
+    if profile.get('forecastSourceDate'):
+        parts.append(f"전망 기준 {profile['forecastSourceDate']}")
+    if profile.get('forecastVerifiedAt'):
+        parts.append(f"전망 확인 {str(profile['forecastVerifiedAt'])[:10]}")
     if average_turnover is not None:
         parts.append(f"20일 평균 거래대금 {_eok(average_turnover)}")
     if profile.get('growthRate') is not None:
@@ -1103,7 +1133,7 @@ def financial_summary(profile, average_turnover):
     elif profile.get('quarterlyGrowthRate') is not None:
         parts.append(
             f"분기 흐름 {profile['quarterlyGrowthRate']:+g}% "
-            f"({profile.get('quarterlyGrowthBasis', '2Q/1Q')}; 순위 성장률 미사용)"
+            f"({profile.get('quarterlyGrowthBasis', '최신 분기')}; 순위 성장률 미사용)"
         )
     return ' · '.join(parts)
 
@@ -1183,6 +1213,7 @@ def build_growth_board(prices, fundamentals, events, source_status, now=None,
             continue
         eligible = independent_evidence(eligible)
         profile = fundamental_profile(financials.get(ticker, {}))
+        profile['priceAsOf'] = str(pd.Timestamp(stock['date']).date())
         average_turnover = number(turnover20.get(ticker))
         if minimum_average_quarterly_sales and (
             not profile.get('futureFundamentalComplete')
@@ -1220,9 +1251,9 @@ def build_growth_board(prices, fundamentals, events, source_status, now=None,
         margin_acceleration_score = profile.pop('_marginAccelerationScore')
         margin_change = profile.get('operatingMarginChangePp')
         margin_summary = (
-            f"1Q→2Q 영업이익률 {profile['q1OperatingMarginPct']:.1f}%→"
-            f"{profile['q2OperatingMarginPct']:.1f}% ({margin_change:+.1f}%p)"
-            if margin_change is not None else "1Q→2Q 영업이익률 자료 없음"
+            f"{profile['reportedQuarterComparisonBasis']} 영업이익률 {profile['previousOperatingMarginPct']:.1f}%→"
+            f"{profile['latestOperatingMarginPct']:.1f}% ({margin_change:+.1f}%p)"
+            if margin_change is not None else "최신 연속 분기 영업이익률 자료 없음"
         )
         leading_indicator_score = (
             .50 * margin_acceleration_score
@@ -1290,9 +1321,10 @@ def build_growth_board(prices, fundamentals, events, source_status, now=None,
         ))
     candidates.sort(key=lambda r: (-r['score'], r['ticker']))
     pre_cut_count = len(candidates)
+    # The value-growth intersection must see every eligible company.  The
+    # source's display cap is not a financial-selection gate.
+    audited.sort(key=lambda r: (-r['score'], r['ticker']))
     candidates = candidates[:candidate_limit]
-    candidate_ids = {row['ticker'] for row in candidates}
-    audited = [row for row in audited if row['ticker'] in candidate_ids]
     sectors = []
     for name in sorted({r['sector'] for r in candidates}):
         members = [r for r in candidates if r['sector'] == name]
@@ -1392,7 +1424,9 @@ def build_growth_board(prices, fundamentals, events, source_status, now=None,
     stock_rows = [dict(r, rank=i+1) for i, r in enumerate(candidates[:10])]
     status = f"성장 섹터 {len(sector_rows)}개 · 개별 성장 {len(stock_rows)}개 · 전체 {len(latest):,}종목 평가 · 가격 {response.latest:%Y-%m-%d}"
     return {'status': status, 'sectors': sector_rows, 'rows': stock_rows,
-        'dataStatus': dict(source_status, candidateCount=len(candidates), evaluatedTickers=len(latest),
+        'dataStatus': dict(source_status, candidateCount=pre_cut_count, evaluatedTickers=len(latest),
+                               sourceDisplayCandidateCount=len(candidates),
+                               preSelectionLimitApplied=False,
                                preCutCandidateCount=pre_cut_count,
                                minimumAverageQuarterlySales=minimum_average_quarterly_sales,
                                minimumAverageQuarterlyOperatingMarginPct=minimum_average_quarterly_margin,
@@ -1408,12 +1442,12 @@ def build_growth_board(prices, fundamentals, events, source_status, now=None,
                                ),
                                signalStructure='예상실적·근거 → 실적·산업 선행검증 → 수급·주가 확인',
                                oldEvidenceUsed=sum(r['oldEvidenceCount'] for r in candidates)),
-            'methodVersion': 'growth-evidence-v4', 'updatedKST': now.strftime('%Y-%m-%d %H:%M'),
+            'methodVersion': 'growth-evidence-v5', 'updatedKST': now.strftime('%Y-%m-%d %H:%M'),
             'notice': (f'{today.year}년 전망 분기평균 매출 {minimum_average_quarterly_sales / 100_000_000:,.0f}억원·'
                        f'예상 영업이익률 {minimum_average_quarterly_margin:g}%·'
                        f'20일 평균 거래대금 {minimum_average_turnover / 100_000_000:,.0f}억원 이상을 '
-                       f'선조건으로 적용해 {candidate_limit}개 후보를 선별합니다. '
-                       '컨센서스·가이던스가 없으면 1·2분기 실제치와 전년도 계절성 비율로 3·4분기를 추정하며, '
+                       '선조건으로 적용해 통과한 모든 후보를 가치성장 결합에 사용합니다. '
+                       '컨센서스·가이던스가 없으면 최신 확정 분기까지의 실제치와 전년도 계절성 비율로 남은 분기를 추정하며, '
                        '전년도 절대 실적은 점수에 사용하지 않습니다. '
                        '예상실적·공시근거 60%, 당해연도 이익률 가속·공식 월별 산업지표·생산능력 변화 30%, '
                        '외국인·기관 수급과 가격·거래량의 단일 시장확인 요인 5%, 재무안전 5%로 계산합니다. '

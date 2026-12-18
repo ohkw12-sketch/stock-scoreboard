@@ -21,6 +21,7 @@ from performance_prices import collect_performance_prices
 from board_contract import load_contract
 from value_growth import build_value_growth_board
 from forecast_integration import integrate_from_files
+from consensus_refresh import refresh_forecast_inputs
 from future_fundamentals import attach_future_fundamentals
 from rotation_screener import (MarketDataLoader, attach_market_snapshot, build_entry_board,
                               build_value_board, load_config, load_fundamentals, run_engine, write_outputs)
@@ -172,6 +173,8 @@ def attach_forecast_status(report, status):
                 guidancePreferredTickers=status.get('guidancePreferredTickers', 0))
     fundamentals['consensus'] = base
     fundamentals['consensusAsOfDate'] = base.get('asOfDate')
+    if status.get('totalConsensusCoverage') is not None:
+        fundamentals['consensusCoverage'] = status['totalConsensusCoverage']
 
 
 def attach_value_source_status(board, report):
@@ -184,8 +187,24 @@ def attach_value_source_status(board, report):
         if description_status.get('retainedCount'):
             dates = ', '.join(sorted({value[:10] for value in description_status.get('retainedAsOfDates', [])}))
             notes.append(f'업종·제품 설명의 최신 조회가 실패하여 {dates} 검증값을 원래 날짜로 유지했습니다.')
-    consensus = report.get('fundamentals', {}).get('consensus', {})
-    if consensus.get('attempted', 0) and not consensus.get('collected', 0) and consensus.get('cachedCoverage', 0):
+    fundamentals = report.get('fundamentals', {})
+    refresh = fundamentals.get('forecastRefresh', {})
+    if refresh:
+        refresh.setdefault('unsupportedCount', len(refresh.get('unsupported', [])))
+        section.setdefault('dataStatus', {})['forecastRefresh'] = {
+            key: refresh.get(key) for key in ('status', 'generatedAt', 'priceDate', 'requestedUniverseCount',
+                'attempted', 'verifiedTickerCount', 'verifiedTodayTickerCount', 'newlySelectedTickerCount', 'sourceAsOfDate',
+                'unavailableCount', 'failureCount', 'deferredCount', 'cachedCheckCount',
+                'reuseStatus', 'newRequestsThisRun', 'unavailableUniverseCount', 'failureUniverseCount', 'unsupportedCount')
+        }
+        notes.append(f"컨센서스 당일 원문 {refresh.get('verifiedTodayTickerCount', refresh.get('verifiedTickerCount', 0))}종목 확인 · "
+                     f"공급자 기준일 {refresh.get('sourceAsOfDate') or '추가확보 없음'} · "
+                     f"미제공 {refresh.get('unavailableUniverseCount', refresh.get('unavailableCount', 0))}종목 · "
+                     f"호출/판독실패 {refresh.get('failureUniverseCount', refresh.get('failureCount', 0))}종목 · "
+                     f"공급자 코드 미지원 {refresh.get('unsupportedCount', 0)}종목.")
+    consensus = fundamentals.get('consensus', {})
+    if (consensus.get('attempted', 0) and not consensus.get('collected', 0) and consensus.get('cachedCoverage', 0)
+            and not (refresh.get('verifiedTodayTickerCount') or refresh.get('verifiedTickerCount'))):
         as_of = consensus.get('asOfDate')
         section.setdefault('dataStatus', {})['consensusRefresh'] = {
             'status': '최신값 미확보·이전 검증값 유지', 'asOfDate': as_of,
@@ -235,6 +254,8 @@ def rebuild(args, config):
         raise RuntimeError('가격 파일과 검증 보고서 기준일이 다릅니다.')
     report['runMode'] = '저장자료 재계산' if args.reuse_snapshot else '증분 수집'
     report['attemptedAt'] = generated
+    if config.get('mode') == 'live' and not args.reuse_evidence:
+        report.setdefault('fundamentals', {})['forecastRefresh'] = refresh_forecast_inputs(prices, config)
     fundamentals, forecast_status = integrate_from_files(
         fundamentals,
         config.get('forecast_consensus_file', 'test_output/forecast_engine/forecast_consensus.json'),
@@ -247,6 +268,7 @@ def rebuild(args, config):
         'rotation_screener.py', 'rotation_rules.py', 'growth_discovery.py', 'reported_financials.py',
         'dart_fundamentals.py', 'kis_consensus.py',
         'growth_sources.py', 'growth_documents.py', 'forecast_integration.py', 'future_fundamentals.py',
+        'consensus_refresh.py',
         'value_growth.py',
         'combined_recommendations.py', 'performance_feedback.py')})[:16]
     context = {'generatedAt': generated, 'snapshotId': manifest['snapshotId'],

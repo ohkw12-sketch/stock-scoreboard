@@ -1494,12 +1494,17 @@ def merge_fundamental_sources(dart: pd.DataFrame, consensus: pd.DataFrame,
             "dart": dart_status, "consensus": consensus_status,
         }
     merged = dart.copy()
+    annual_columns = sorted(
+        {f'{kind}_{year}' for kind in ('sales', 'op') for year in (datetime.now(KST).year, datetime.now(KST).year+1, 2026, 2027)}
+        | {column for column in consensus.columns if column.startswith(('sales_', 'op_'))
+           and column.rsplit('_', 1)[-1].isdigit()}
+    )
     if not consensus.empty:
         consensus = consensus.copy()
         for column in (
             "estimate_period", "prior_period", "next_estimate_period", "prior_sales", "prior_op",
             "forward_sales", "forward_op", "next_sales", "next_op", "future_op_basis", "forward_eps",
-            "sales_2026", "op_2026", "sales_2027", "op_2027", "amount_unit",
+            *annual_columns, "amount_unit",
             "as_of_precision", "provider_date_raw", "fetched_at", "status", "source",
         ):
             if column not in consensus:
@@ -1508,7 +1513,7 @@ def merge_fundamental_sources(dart: pd.DataFrame, consensus: pd.DataFrame,
             "ticker", "as_of", "estimate_period", "prior_period", "next_estimate_period",
             "sales_1y_growth", "op_1y_growth", "prior_sales", "prior_op",
             "forward_sales", "forward_op", "next_sales", "next_op", "future_op_basis",
-            "sales_2026", "op_2026", "sales_2027", "op_2027", "amount_unit",
+            *annual_columns, "amount_unit",
             "forward_pe", "forward_eps",
             "consensus_change_1d", "consensus_change_5d", "consensus_change_20d",
             "analyst_count",
@@ -1523,10 +1528,7 @@ def merge_fundamental_sources(dart: pd.DataFrame, consensus: pd.DataFrame,
             "forward_op": "consensus_forward_op",
             "next_sales": "consensus_next_sales",
             "next_op": "consensus_next_op",
-            "sales_2026": "consensus_sales_2026",
-            "op_2026": "consensus_op_2026",
-            "sales_2027": "consensus_sales_2027",
-            "op_2027": "consensus_op_2027",
+            **{column: f'consensus_{column}' for column in annual_columns},
             "forward_pe": "kis_forward_pe",
             "analyst_count": "kis_analyst_count",
             "as_of_precision": "consensus_as_of_precision",
@@ -1548,7 +1550,7 @@ def merge_fundamental_sources(dart: pd.DataFrame, consensus: pd.DataFrame,
             "consensus_sales_1y_growth", "consensus_op_1y_growth", "consensus_prior_sales",
             "consensus_prior_op", "consensus_forward_sales", "consensus_forward_op",
             "consensus_next_sales", "consensus_next_op", "future_op_basis", "forward_eps",
-            "consensus_sales_2026", "consensus_op_2026", "consensus_sales_2027", "consensus_op_2027",
+            *(f'consensus_{column}' for column in annual_columns),
             "consensus_growth_delta", "consensus_change_1d", "consensus_change_5d",
             "consensus_change_20d",
         ):

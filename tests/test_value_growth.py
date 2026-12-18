@@ -104,6 +104,29 @@ class ValueGrowthTest(unittest.TestCase):
         self.assertEqual(len(result['rows']), 20)
         self.assertEqual([row['rank'] for row in result['rows']], list(range(1, 21)))
 
+    def test_company_below_fiftieth_growth_rank_can_win_final_intersection(self):
+        values, growth_board, growth, fundamentals, prices = self.sources(60)
+        values['_allRows'] = [dict(values['_allRows'][50], valueScore=95)]
+        result = build_value_growth_board(values, growth_board, growth, fundamentals, prices,
+                                         now=datetime(2026, 9, 19, tzinfo=KST))
+        self.assertEqual([r['ticker'] for r in result['rows']], ['000051'])
+
+    def test_risk_uses_q2_to_q3_instead_of_old_half_year_pair(self):
+        values, growth_board, growth, fundamentals, prices = self.sources()
+        for field, value in {
+            'value_fundamental_previous_period': '2026Q2', 'value_fundamental_latest_period': '2026Q3',
+            'value_fundamental_previous_op': 20, 'value_fundamental_latest_op': 10,
+            'value_fundamental_previous_sales': 100, 'value_fundamental_latest_sales': 100,
+            'value_fundamental_next_op_growth_pct': float('nan'),
+        }.items():
+            fundamentals[field] = value
+        result = build_value_growth_board(values, growth_board, growth, fundamentals, prices,
+                                         now=datetime(2026, 10, 20, tzinfo=KST))
+        row = result['rows'][0]
+        self.assertEqual(row['riskPenalty'], 12)
+        self.assertEqual(row['reportedQuarterComparisonBasis'], '2026Q2→2026Q3')
+        self.assertEqual(row['fourQuarterAverageOperatingMarginPct'], 23)
+
     def test_market_interest_ranking_uses_growth_and_sector_attention_without_valuation(self):
         value, growth_board, growth, fundamentals, prices = self.sources()
         rotation = {'_allSectors': [{
