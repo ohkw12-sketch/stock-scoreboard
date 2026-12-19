@@ -238,6 +238,31 @@ test('YouTube shows direct sector and stock impact as colored cards with risks',
   assert.match(document.getElementById('p5body').textContent, /확인할 점 · 과열 가격 확인/);
 });
 
+test('growth rankings switch independently and compact overviews link to their own details', async () => {
+  const data = fixtures();
+  const absolute = data['data.json'].p2.rows[0];
+  absolute.name = '절대가치후보';
+  data['data.json'].p2.interestGrowth = {rows: [{...absolute, ticker: '000002', name: '시장관심후보'}]};
+  const {document, errors} = await runtime({data});
+  assert.equal(errors.length, 0);
+  const interestTab = document.tabs.find(tab => tab.dataset.target === 'p2interest');
+  const absoluteTab = document.tabs.find(tab => tab.dataset.target === 'p2');
+  interestTab.fire('click');
+  assert.ok(document.getElementById('p2interest').classList.contains('active'));
+  assert.equal(document.getElementById('p2').classList.contains('active'), false);
+  assert.equal(interestTab.getAttribute('aria-pressed'), 'true');
+  assert.match(document.getElementById('p2interestoverview').innerHTML, /시장관심후보/);
+  assert.doesNotMatch(document.getElementById('p2interestoverview').innerHTML, /절대가치후보/);
+  assert.match(document.getElementById('p2interestoverview').innerHTML, /href="#p2interest-row-000002"/);
+  assert.match(document.getElementById('p2interestbody').innerHTML, /id="p2interest-row-000002"/);
+  absoluteTab.fire('click');
+  assert.ok(document.getElementById('p2').classList.contains('active'));
+  assert.equal(document.getElementById('p2interest').classList.contains('active'), false);
+  assert.match(document.getElementById('p2overview').innerHTML, /절대가치후보/);
+  assert.doesNotMatch(document.getElementById('p2overview').innerHTML, /시장관심후보/);
+  assert.match(document.getElementById('p2overview').innerHTML, /href="#p2-row-000001"/);
+});
+
 test('empty performance history shows waiting text without fabricated return or ranking', async () => {
   const {document, errors} = await runtime();
   assert.equal(errors.length, 0);

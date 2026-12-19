@@ -43,6 +43,13 @@ class BoardContractTest(unittest.TestCase):
             changed.write_text(html, "utf-8")
             self.assertTrue(any("값 표시형식" in error for error in validate_html(changed, load_contract())))
 
+    def test_value_rankings_cannot_return_to_a_single_stacked_panel(self):
+        html = (ROOT / 'index.html').read_text('utf-8').replace('id="p2interest" class="panel"', 'id="p2interest" class="stacked"')
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / 'index.html'
+            changed.write_text(html, 'utf-8')
+            self.assertTrue(any('독립 탭' in error for error in validate_html(changed, load_contract())))
+
     def test_value_growth_promotion_removes_legacy_growth_and_preserves_holdings(self):
         live = {
             "p1": {"rows": [1]}, "p11": {"rows": [2]}, "p2": {"rows": [3]},

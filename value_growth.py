@@ -357,7 +357,7 @@ def build_value_growth_board(value_board: dict, growth_board: dict, growth_audit
             f"시장관심·성장 {len(all_interest_rows)}개 중 {len(displayed_interest)}개 · "
             f"절대 저평가·성장 {len(all_rows)}개 중 {len(displayed)}개 표시"
         ),
-        "method": "서로 다른 목적을 한 점수에 섞지 않고 시장 관심과 절대 저평가를 위·아래 두 표로 분리",
+        "method": "시장 관심·성장과 절대 저평가·성장을 독립 탭으로 분리하고 각 탭 상단에 순위·종목명 모아보기 표시",
         "rows": displayed,
         "_allRows": all_rows,
         "interestGrowth": {

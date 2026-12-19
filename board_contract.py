@@ -36,6 +36,21 @@ def validate_html(html_path: Path, contract: dict) -> list[str]:
         container_id = section_contract.get("containerId")
         if container_id and soup.find(id=container_id) is None:
             errors.append(f"{name}: 컨테이너 #{container_id}가 없습니다.")
+    for name, view in contract.get('views', {}).items():
+        panel = soup.find(id=view['panelId'])
+        tab = soup.find('button', attrs={'data-target': view['panelId']})
+        body = soup.find(id=view['tbodyId'])
+        overview = soup.find(id=view['overviewId'])
+        if tab is None or tab.get_text(strip=True) != view['tabLabel']:
+            errors.append(f'{name}: 독립 프로젝트 탭이 없습니다.')
+        if panel is None or body is None or body.find_parent('section', class_='panel') != panel:
+            errors.append(f'{name}: 상세 표가 해당 독립 탭 안에 없습니다.')
+        if panel is None or overview is None or overview.find_parent('section', class_='panel') != panel:
+            errors.append(f'{name}: 상단 순위·종목명 모아보기가 없습니다.')
+        elif body is not None and body.find_parent('section', class_='panel') == panel:
+            ids = [node.get('id') for node in panel.find_all(id=True)]
+            if ids.index(view['overviewId']) > ids.index(view['tbodyId']):
+                errors.append(f'{name}: 순위·종목명 모아보기가 상세 표보다 아래에 있습니다.')
     start = html.find("function renderP2")
     end = html.find("function renderP3", start)
     renderer = html[start:end] if start >= 0 and end > start else ""
